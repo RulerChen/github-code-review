@@ -1,9 +1,9 @@
 const WORD = "A-Za-z0-9_";
 const IS_WORD = new RegExp(`[${WORD}]`);
-const PIECE = /([A-Za-z0-9]+(?:[_-]+[A-Za-z0-9]+)*)|[^A-Za-z0-9]+/g;
+export const PIECE = /([A-Za-z0-9]+(?:[_-]+[A-Za-z0-9]+)*)|[^A-Za-z0-9]+/g;
 const BETWEEN = "[_-]*";
 
-function nameParts(name: string): string[] {
+export function nameParts(name: string): string[] {
   return name.split(/[_-]+|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/).filter(Boolean);
 }
 
@@ -17,11 +17,13 @@ function parts(query: string, whole: boolean, matchCase: boolean, special: RegEx
   };
 }
 
-export function wordRegExp(query: string, whole: boolean, matchCase: boolean): RegExp | null {
+export function wordRegExp(query: string, whole: boolean, matchCase: boolean, space = "\\s+", flags = ""): RegExp | null {
   if (!query.trim()) return null;
   const { words, wordStart, wordEnd } = parts(query, whole, matchCase, /[.*+?^${}()|[\]\\]/g);
-  return new RegExp(`${wordStart ? `(?<![${WORD}])` : ""}${words.join("\\s+")}${wordEnd ? `(?![${WORD}])` : ""}`, matchCase ? "" : "i");
+  return new RegExp(`${wordStart ? `(?<![${WORD}])` : ""}${words.join(space)}${wordEnd ? `(?![${WORD}])` : ""}`, `${matchCase ? "" : "i"}${flags}`);
 }
+
+export const lineRegExp = (query: string, whole: boolean, matchCase: boolean) => wordRegExp(query, whole, matchCase, "[^\\S\\n]+", "g");
 
 export function wordPattern(query: string, whole: boolean, matchCase: boolean): string {
   const { words, wordStart, wordEnd } = parts(query, whole, matchCase, /[.*+?^${()|[\\]/g);

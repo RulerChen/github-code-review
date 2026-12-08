@@ -159,11 +159,14 @@ interface Props {
   note: string | null;
   current: Hit | null;
   foldReferences: boolean;
+  more: { hits: boolean; defs: boolean } | null;
+  onShowAll: () => void;
   onOpen: (hit: Hit) => void;
 }
 
 interface Listed extends Section {
   count: string;
+  cut: boolean;
 }
 
 interface Planned {
@@ -219,13 +222,17 @@ function rowsBefore(listed: Listed[], isOpen: (key: string) => boolean, target: 
   return rows;
 }
 
-export function SearchResults({ definitions, sections, note, current, foldReferences, onOpen }: Props) {
+export function SearchResults({ definitions, sections, note, current, foldReferences, more: limited, onShowAll, onOpen }: Props) {
   const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   const [rows, setRows] = useState(PAGE_ROWS);
   const more = useRef<HTMLDivElement>(null);
+  const defsCut = limited?.defs ?? false;
+  const hitsCut = limited?.hits ?? false;
   const listed: Listed[] = [
-    ...(definitions ? [{ key: "definitions", title: "Definitions", hint: DEFINITIONS_HINT, found: definitions, count: String(definitions.hits.length) }] : []),
-    ...sections.map((s) => ({ ...s, count: plural(s.found.hits.length, "line") })),
+    ...(definitions
+      ? [{ key: "definitions", title: "Definitions", hint: DEFINITIONS_HINT, found: definitions, count: `${definitions.hits.length}${defsCut ? "+" : ""}`, cut: defsCut }]
+      : []),
+    ...sections.map((s) => ({ ...s, count: hitsCut ? `${s.found.hits.length}+ lines` : plural(s.found.hits.length, "line"), cut: hitsCut })),
   ];
   const openIn = (choices: ReadonlyMap<string, boolean>) => (key: string) => choices.get(key) ?? !(foldReferences && key === "references");
   const isOpen = openIn(chosen);
@@ -266,6 +273,11 @@ export function SearchResults({ definitions, sections, note, current, foldRefere
               {section.count}
             </button>
             {open && <HitGroups groups={groups} current={current} onOpen={onOpen} onToggle={toggle} />}
+            {open && section.cut && (!cut || section !== planned.at(-1)?.section) && (
+              <p className="search-cut">
+                More are not listed. <button onClick={onShowAll}>Show all</button>
+              </p>
+            )}
           </div>
         );
       })}

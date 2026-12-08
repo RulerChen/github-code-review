@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainThread, workerData } from "node:worker_threads";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { computeDiff, describeFailures, probeDiff, summarize } from "../engine/diff.js";
+import { buildIndex } from "../engine/tokens.js";
 import { sameRange, sortOverrides } from "../shared/comparison.js";
 import type { Comparison, DiffResult, Topic } from "../shared/types.js";
 import { errorMessage, plural } from "../shared/util.js";
@@ -291,7 +293,9 @@ async function runMcp(): Promise<void> {
 }
 
 const httpOnly = process.argv.indexOf("--http-only");
-if (httpOnly >= 0) {
+if (!isMainThread) {
+  await buildIndex(workerData.searchIndex);
+} else if (httpOnly >= 0) {
   await runHttpOnly(process.argv[httpOnly + 1] ?? "HEAD");
 } else {
   await runMcp();

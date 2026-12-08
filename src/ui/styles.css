@@ -630,6 +630,26 @@ body.is-resizing .file {
   height: 1px;
 }
 
+.search-cut {
+  margin: 4px 0 0;
+  padding: 0 8px 0 22px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.search-cut button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.search-cut button:hover {
+  text-decoration: underline;
+}
+
 .search-dir {
   min-width: 0;
   overflow: hidden;

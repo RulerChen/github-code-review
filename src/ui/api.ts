@@ -108,6 +108,7 @@ export function searchRepo(
   query: string,
   whole: boolean,
   matchCase: boolean,
+  all: boolean,
   signal: AbortSignal,
 ): Promise<SearchHits> {
   const params = new URLSearchParams(compare ? comparisonQuery(compare) : "");
@@ -115,6 +116,7 @@ export function searchRepo(
   params.set("q", query);
   if (!whole) params.set("word", "0");
   if (!matchCase) params.set("case", "0");
+  if (all) params.set("all", "1");
   return request<SearchHits>(`${viewUrl(viewId, "grep")}?${params}`, (b) => Array.isArray(b.hits) && Array.isArray(b.defs), "GET", undefined, signal);
 }
 

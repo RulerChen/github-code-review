@@ -66,6 +66,7 @@ export interface DefinitionLookup {
   at: Element;
   hits: RepoHit[] | null;
   lines: boolean;
+  more: boolean;
   error: string | null;
 }
 
@@ -109,9 +110,9 @@ export function DefinitionMenu({ lookup, onPick, onSearch, onClose }: Props) {
     };
   }, [lookup.at, lookup.x, lookup.y]);
 
-  const { name, hits, lines, error } = lookup;
+  const { name, hits, lines, more, error } = lookup;
   const named = isName(name);
-  const count = plural(hits?.length ?? 0, lines ? "line" : "definition");
+  const count = more ? `${hits?.length ?? 0}+ ${lines ? "lines" : "definitions"}` : plural(hits?.length ?? 0, lines ? "line" : "definition");
   const title = !hits?.length || error ? (named ? `Definition of ${name}` : `Lines with ${name}`) : `${count} ${lines ? "with" : "of"} ${name}`;
   const shown = hits?.slice(0, MAX_SHOWN) ?? [];
   return (
@@ -138,9 +139,9 @@ export function DefinitionMenu({ lookup, onPick, onSearch, onClose }: Props) {
               </li>
             ))}
           </ul>
-          {shown.length < hits.length ? (
+          {shown.length < hits.length || more ? (
             <button className="definition-more" onClick={onSearch}>
-              Show all {hits.length} in the search
+              {more ? "Show more in the search" : `Show all ${hits.length} in the search`}
             </button>
           ) : (
             lookup.byName && (

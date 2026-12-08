@@ -2220,20 +2220,20 @@ var require_resolve = __commonJS({
       return false;
     }
     function countKeys(schema) {
-      let count = 0;
+      let count2 = 0;
       for (const key in schema) {
         if (key === "$ref")
           return Infinity;
-        count++;
+        count2++;
         if (SIMPLE_INLINED.has(key))
           continue;
         if (typeof schema[key] == "object") {
-          (0, util_1.eachItem)(schema[key], (sch) => count += countKeys(sch));
+          (0, util_1.eachItem)(schema[key], (sch) => count2 += countKeys(sch));
         }
-        if (count === Infinity)
+        if (count2 === Infinity)
           return Infinity;
       }
-      return count;
+      return count2;
     }
     function getFullPath(resolver, id = "", normalize2) {
       if (normalize2 !== false)
@@ -3262,8 +3262,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path8) {
-      let input2 = path8;
+    function removeDotSegments(path9) {
+      let input2 = path9;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3337,11 +3337,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path8) {
-      if (path8 === "" || path8[0] === "/") {
-        return removeDotSegments(path8);
+    function removeDotSegmentsRelative(path9) {
+      if (path9 === "" || path9[0] === "/") {
+        return removeDotSegments(path9);
       }
-      const segments = path8.split("/");
+      const segments = path9.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3704,8 +3704,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path8 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path8 && path8 !== "/" ? path8 : void 0;
+        const path9 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path9 && path9 !== "/" ? path9 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -5771,8 +5771,8 @@ var require_contains = __commonJS({
         cxt.result(valid, () => cxt.reset());
         function validateItemsWithCount() {
           const schValid = gen.name("_valid");
-          const count = gen.let("count", 0);
-          validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
+          const count2 = gen.let("count", 0);
+          validateItems(schValid, () => gen.if(schValid, () => checkLimits(count2)));
         }
         function validateItems(_valid, block) {
           gen.forRange("i", 0, len, (i) => {
@@ -5785,16 +5785,16 @@ var require_contains = __commonJS({
             block();
           });
         }
-        function checkLimits(count) {
-          gen.code((0, codegen_1._)`${count}++`);
+        function checkLimits(count2) {
+          gen.code((0, codegen_1._)`${count2}++`);
           if (max === void 0) {
-            gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true).break());
+            gen.if((0, codegen_1._)`${count2} >= ${min}`, () => gen.assign(valid, true).break());
           } else {
-            gen.if((0, codegen_1._)`${count} > ${max}`, () => gen.assign(valid, false).break());
+            gen.if((0, codegen_1._)`${count2} > ${max}`, () => gen.assign(valid, false).break());
             if (min === 1)
               gen.assign(valid, true);
             else
-              gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true));
+              gen.if((0, codegen_1._)`${count2} >= ${min}`, () => gen.assign(valid, true));
           }
         }
       }
@@ -7256,9 +7256,10 @@ var require_dist = __commonJS({
 });
 
 // src/server/main.ts
-import { readFileSync as readFileSync3 } from "node:fs";
-import path7 from "node:path";
+import { readFileSync as readFileSync5 } from "node:fs";
+import path8 from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainThread, workerData } from "node:worker_threads";
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -7634,8 +7635,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path8, errorMaps, issueData } = params;
-  const fullPath = [...path8, ...issueData.path || []];
+  const { data, path: path9, errorMaps, issueData } = params;
+  const fullPath = [...path9, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7750,11 +7751,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path8, key) {
+  constructor(parent, value, path9, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path8;
+    this._path = path9;
     this._key = key;
   }
   get path() {
@@ -11709,10 +11710,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path8) {
-  if (!path8)
+function getElementAtPath(obj, path9) {
+  if (!path9)
     return obj;
-  return path8.reduce((acc, key) => acc?.[key], obj);
+  return path9.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12052,11 +12053,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path8, issues) {
+function prefixIssues(path9, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path8);
+    iss.path.unshift(path9);
     return iss;
   });
 }
@@ -12119,14 +12120,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count = units;
+  let count2 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count--;
+      count2--;
       i++;
     }
   }
-  return count;
+  return count2;
 }
 function getLengthableOrigin(input2) {
   if (Array.isArray(input2))
@@ -12518,16 +12519,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12566,17 +12567,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result2 = { errors: [] };
-  const processError = (error63, path8 = []) => {
+  const processError = (error63, path9 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path9, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path9, ...issue2.path]);
       } else {
-        const fullpath = [...path8, ...issue2.path];
+        const fullpath = [...path9, ...issue2.path];
         if (fullpath.length === 0) {
           result2.errors.push(mapper(issue2));
           continue;
@@ -12615,8 +12616,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path8) {
+  const path9 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path9) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -16509,8 +16510,8 @@ function az_default() {
 }
 
 // node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getBelarusianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -19157,8 +19158,8 @@ function hu_default() {
 }
 
 // node_modules/zod/v4/locales/hy.js
-function getArmenianPlural(count, one, many) {
-  return Math.abs(count) === 1 ? one : many;
+function getArmenianPlural(count2, one, many) {
+  return Math.abs(count2) === 1 ? one : many;
 }
 function withDefiniteArticle(word) {
   if (!word)
@@ -21896,8 +21897,8 @@ function ro_default() {
 }
 
 // node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getRussianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -28167,11 +28168,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path8) {
-  if (path8.length === 0) {
+function getDotPath(path9) {
+  if (path9.length === 0) {
     return "object root";
   }
-  return path8.reduce((acc, seg, index) => {
+  return path9.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30398,13 +30399,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path8 = ref.slice(1).split("/").filter(Boolean);
-  if (path8.length === 0) {
+  const path9 = ref.slice(1).split("/").filter(Boolean);
+  if (path9.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path8[0] === defsKey) {
-    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
+  if (path9[0] === defsKey) {
+    const key = path9[1] === void 0 ? void 0 : decodeJSONPointerSegment(path9[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -35713,7 +35714,7 @@ var ExperimentalMcpServerTasks = class {
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
-  let count = 0;
+  let count2 = 0;
   const stack = [value];
   while (stack.length > 0) {
     const node2 = stack.pop();
@@ -35721,8 +35722,8 @@ function toolInputElementCount(value, max) {
       continue;
     if (Array.isArray(node2)) {
       for (const child of node2) {
-        if (++count > max)
-          return count;
+        if (++count2 > max)
+          return count2;
         if (child !== null && typeof child === "object")
           stack.push(child);
       }
@@ -35730,15 +35731,15 @@ function toolInputElementCount(value, max) {
       for (const key in node2) {
         if (!Object.prototype.hasOwnProperty.call(node2, key))
           continue;
-        if (++count > max)
-          return count;
+        if (++count2 > max)
+          return count2;
         const child = node2[key];
         if (child !== null && typeof child === "object")
           stack.push(child);
       }
     }
   }
-  return count;
+  return count2;
 }
 function resolveMaxToolInputElements(value) {
   if (value === void 0 || value === Infinity)
@@ -36685,8 +36686,8 @@ var IMAGE_TYPES = /* @__PURE__ */ new Map([
   ["bmp", "image/bmp"],
   ["ico", "image/x-icon"]
 ]);
-function imageTypeOf(path8) {
-  return IMAGE_TYPES.get(/\.([^./]+)$/.exec(path8)?.[1]?.toLowerCase() ?? "") ?? null;
+function imageTypeOf(path9) {
+  return IMAGE_TYPES.get(/\.([^./]+)$/.exec(path9)?.[1]?.toLowerCase() ?? "") ?? null;
 }
 var compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 function sameJson(a, b) {
@@ -36761,17 +36762,17 @@ function changeIds(file2) {
   return file2.blocks.length ? file2.blocks.map((b) => b.id) : [`file:${file2.path}`];
 }
 function oldCommitOf(repos) {
-  return (path8) => repos.find((r) => r.dir === "" || path8.startsWith(`${r.dir}/`))?.oldCommit ?? null;
+  return (path9) => repos.find((r) => r.dir === "" || path9.startsWith(`${r.dir}/`))?.oldCommit ?? null;
 }
 function editedInto(range, files, commitOf, taken) {
   if (!range || commitOf(range.path) !== range.commit) return [];
   const blocks = files.find((f) => f.path === range.path)?.blocks ?? [];
   return blocks.filter((b) => !taken.has(b.id) && b.oldStart <= range.start + range.count && range.start <= b.oldStart + b.oldCount).map((b) => b.id);
 }
-function rangeHeader(start0, count) {
-  if (count === 0) return `${start0},0`;
-  if (count === 1) return `${start0 + 1}`;
-  return `${start0 + 1},${count}`;
+function rangeHeader(start0, count2) {
+  if (count2 === 0) return `${start0},0`;
+  if (count2 === 1) return `${start0 + 1}`;
+  return `${start0 + 1},${count2}`;
 }
 function hunkHeader(oldStart, oldCount, newStart, newCount, section) {
   return `@@ -${rangeHeader(oldStart, oldCount)} +${rangeHeader(newStart, newCount)} @@${section ? ` ${section}` : ""}`;
@@ -36789,9 +36790,9 @@ function buildHunks(blocks, oldLines, newLines, all = blocks, expansion = null) 
   const shown = new Set(blocks);
   const runBefore = (i) => Math.max(0, (i < all.length ? startOf(all[i]) : total) - (i > 0 ? endOf(all[i - 1]) : 0));
   const runsBetween = (from, to) => {
-    let count = 0;
-    for (let i = from + 1; i <= to; i++) count += runBefore(i);
-    return count;
+    let count2 = 0;
+    for (let i = from + 1; i <= to; i++) count2 += runBefore(i);
+    return count2;
   };
   const groups = [];
   for (const b of blocks) {
@@ -36825,8 +36826,8 @@ function buildHunks(blocks, oldLines, newLines, all = blocks, expansion = null) 
     const startO = o;
     const startN = n;
     const lines = [];
-    const context = (count) => {
-      for (let k = 0; k < count; k++, o++, n++) {
+    const context = (count2) => {
+      for (let k = 0; k < count2; k++, o++, n++) {
         lines.push({ kind: "context", oldNo: o + 1, newNo: n + 1, text: ctxText(o, n), blockId: null, noEol: false });
       }
     };
@@ -36944,8 +36945,8 @@ async function findRepos(dir) {
   const isRepo = (d) => stat(path.join(d, ".git")).then(() => true, () => false);
   if (!await isRepo(abs)) {
     const names = (await readdir(abs)).sort();
-    const found = await Promise.all(names.map((n) => isRepo(path.join(abs, n))));
-    const repos = names.filter((_, i) => found[i]);
+    const found2 = await Promise.all(names.map((n) => isRepo(path.join(abs, n))));
+    const repos = names.filter((_, i) => found2[i]);
     if (repos.length) return { root: abs, repos };
   }
   try {
@@ -37127,11 +37128,11 @@ async function mergeBase(root, a, b, base, head) {
 async function listCommits(root, from, to) {
   if (!from || !to || from === to) return { commits: [], commitCount: 0 };
   const range = `${from}..${to}`;
-  const [log, count] = await Promise.all([
+  const [log, count2] = await Promise.all([
     git(root, ["log", "-z", `-n${MAX_COMMITS}`, "--reverse", `--format=${COMMIT_FORMAT}`, range, "--"]),
     gitText(root, ["rev-list", "--count", range, "--"])
   ]);
-  return { commits: parseCommits(log), commitCount: Number(count) };
+  return { commits: parseCommits(log), commitCount: Number(count2) };
 }
 function parseCommits(buf) {
   return buf.toString("utf8").split("\0").filter(Boolean).map((rec) => {
@@ -37156,7 +37157,7 @@ async function listRefs(dir, repo = null) {
   const commits = lists.flatMap((l, i) => l ? l.commits.map((c) => ({ ...c, repo: repos[i] })) : []).sort((a, b) => byDate(b, a)).slice(0, MAX_RECENT_COMMITS);
   const holders = /* @__PURE__ */ new Map();
   for (const l of lists) for (const n of new Set(l ? [...l.branches, ...l.tags] : [])) holders.set(n, (holders.get(n) ?? 0) + 1);
-  const partial2 = [...holders].filter(([, count]) => count < repos.length);
+  const partial2 = [...holders].filter(([, count2]) => count2 < repos.length);
   return { branches: merge2((l) => l.branches), tags: merge2((l) => l.tags), commits, repoCount: repos.length, partial: partial2 };
 }
 async function repoRefs(root) {
@@ -37416,15 +37417,613 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 
+// src/engine/tokens.ts
+import { createHash as createHash2 } from "node:crypto";
+import { closeSync, mkdirSync, openSync, readdirSync, readFileSync as readFileSync2, readSync, renameSync, statSync, unlinkSync, utimesSync, writeSync } from "node:fs";
+import { availableParallelism, homedir } from "node:os";
+import path2 from "node:path";
+import { threadId, Worker } from "node:worker_threads";
+
+// src/shared/search.ts
+var WORD = "A-Za-z0-9_";
+var IS_WORD = new RegExp(`[${WORD}]`);
+var PIECE = /([A-Za-z0-9]+(?:[_-]+[A-Za-z0-9]+)*)|[^A-Za-z0-9]+/g;
+var BETWEEN = "[_-]*";
+function nameParts(name) {
+  return name.split(/[_-]+|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/).filter(Boolean);
+}
+function parts(query, whole, matchCase, special) {
+  const q = query.trim();
+  const escape2 = (s) => s.replace(special, "\\$&");
+  return {
+    words: q.split(/\s+/).map((w) => matchCase ? escape2(w) : w.replace(PIECE, (piece, name) => name ? nameParts(name).join(BETWEEN) : escape2(piece))),
+    wordStart: whole && IS_WORD.test(q[0] ?? ""),
+    wordEnd: whole && IS_WORD.test(q[q.length - 1] ?? "")
+  };
+}
+function wordRegExp(query, whole, matchCase, space = "\\s+", flags = "") {
+  if (!query.trim()) return null;
+  const { words, wordStart, wordEnd } = parts(query, whole, matchCase, /[.*+?^${}()|[\]\\]/g);
+  return new RegExp(`${wordStart ? `(?<![${WORD}])` : ""}${words.join(space)}${wordEnd ? `(?![${WORD}])` : ""}`, `${matchCase ? "" : "i"}${flags}`);
+}
+var lineRegExp = (query, whole, matchCase) => wordRegExp(query, whole, matchCase, "[^\\S\\n]+", "g");
+function wordPattern(query, whole, matchCase) {
+  const { words, wordStart, wordEnd } = parts(query, whole, matchCase, /[.*+?^${()|[\\]/g);
+  return `${wordStart ? `(^|[^${WORD}])` : ""}${words.join("[[:space:]]+")}${wordEnd ? `([^${WORD}]|$)` : ""}`;
+}
+function plainOf(query, matchCase) {
+  const plain = matchCase ? query.match(/[A-Za-z0-9_]+/g) ?? [] : (query.match(/[A-Za-z0-9]+/g) ?? []).flatMap(nameParts).map((p) => p.toLowerCase());
+  return [...new Set(plain)].sort((a, b) => b.length - a.length);
+}
+
+// src/engine/tokens.ts
+var MAGIC = 1146243377;
+var FORMAT = 4;
+var HEADER_WORDS = 12;
+var FEW = 256;
+var CHUNK = 64;
+var BUCKETS = 1 << 16;
+var PROBE = 8e3;
+var READ_BYTES = 16 * 1024 * 1024;
+var KEEP = 2;
+var MAX_OPEN = 64;
+var UNUSED_MS = 30 * 24 * 36e5;
+var BUILDS = Math.max(1, Math.min(2, availableParallelism() >> 2));
+var MAX_ALTERNATIVES = 64;
+var MAX_PARTS = 7;
+var DIR = path2.join(process.env.CLAUDE_PLUGIN_DATA || path2.join(homedir(), ".cache", "diff-review"), "search");
+var EMPTY = new Uint32Array(0);
+var KIND = new Uint8Array(256);
+for (let c = 48; c <= 57; c++) KIND[c] = 1;
+for (let c = 97; c <= 122; c++) KIND[c] = 1;
+for (let c = 65; c <= 90; c++) KIND[c] = 2;
+KIND[95] = 3;
+function keyOf(word) {
+  let h = 2166136261;
+  let any2 = false;
+  for (let i = 0; i < word.length; i++) {
+    const c = word.charCodeAt(i);
+    const kind = c < 256 ? KIND[c] : 0;
+    if (kind === 0) return null;
+    if (kind === 3) continue;
+    h = Math.imul(h ^ (kind === 2 ? c | 32 : c), 16777619);
+    any2 = true;
+  }
+  return any2 ? h >>> 0 : null;
+}
+var pairOf = (a, b) => Math.imul(a ^ 757935405, 16777619) + Math.imul(b, 2654435761) >>> 0;
+function anchorsOf(query, whole, matchCase) {
+  const q = query.trim();
+  if (!q) return null;
+  const words = q.split(/\s+/);
+  const isWord = (c) => c !== void 0 && /[A-Za-z0-9_]/.test(c);
+  const wordStart = whole && isWord(q[0]);
+  const wordEnd = whole && isWord(q[q.length - 1]);
+  const last = words.length - 1;
+  if (matchCase) {
+    const keys = words.flatMap((w, i) => {
+      const runs = [...w.matchAll(/[A-Za-z0-9_]+/g)].map((m) => ({
+        key: keyOf(m[0]),
+        start: m.index,
+        end: m.index + m[0].length,
+        bounded: (m.index > 0 || i > 0 || wordStart) && (m.index + m[0].length < w.length || i < last || wordEnd)
+      }));
+      const out = runs.flatMap((r) => r.bounded && r.key !== null ? [r.key] : []);
+      runs.forEach((r, k) => {
+        const next = runs[k + 1];
+        if (next && r.key !== null && next.key !== null && /^-+$/.test(w.slice(r.end, next.start))) out.push(pairOf(r.key, next.key));
+      });
+      return out;
+    });
+    return keys.length ? [[...new Set(keys)]] : null;
+  }
+  const groups = [];
+  words.forEach((w, i) => {
+    let bounded = i > 0 || wordStart;
+    let parts2 = [];
+    const close = (right) => {
+      if (bounded && right && parts2.length && parts2.length <= MAX_PARTS) groups.push(parts2);
+      parts2 = [];
+    };
+    for (const m of w.matchAll(PIECE)) {
+      if (m[1] !== void 0) parts2.push(...nameParts(m[1]).map((p) => p.toLowerCase()));
+      else if (/[^_]/.test(m[0])) {
+        close(true);
+        bounded = true;
+      }
+    }
+    close(i < last || wordEnd);
+  });
+  groups.sort((a, b) => a.length - b.length);
+  let alternatives = [[]];
+  for (const parts2 of groups) {
+    const splits = splitsOf(parts2);
+    if (alternatives.length * splits.length > MAX_ALTERNATIVES) break;
+    alternatives = alternatives.flatMap((a) => splits.map((s) => [.../* @__PURE__ */ new Set([...a, ...s])]));
+  }
+  return alternatives[0].length ? alternatives : null;
+}
+function splitsOf(parts2) {
+  const out = [];
+  for (let mask = 0; mask < 1 << parts2.length - 1; mask++) {
+    const segments = [parts2[0]];
+    for (let i = 1; i < parts2.length; i++) {
+      if (mask & 1 << i - 1) segments.push(parts2[i]);
+      else segments[segments.length - 1] += parts2[i];
+    }
+    const keys = segments.map((s) => keyOf(s));
+    out.push(keys.length === 1 ? keys : keys.slice(1).map((k, i) => pairOf(keys[i], k)));
+  }
+  return out;
+}
+var opened = /* @__PURE__ */ new Map();
+var building = /* @__PURE__ */ new Set();
+var failed = /* @__PURE__ */ new Set();
+var queue = [];
+var running = 0;
+var repoKey = (root) => createHash2("sha256").update(root).digest("hex").slice(0, 16);
+var fileFor = (root, commit) => path2.join(DIR, `${repoKey(root)}-${commit}.idx`);
+function treeIndex(root, commit) {
+  const file2 = fileFor(root, commit);
+  const known = opened.get(file2);
+  if (known) {
+    opened.delete(file2);
+    opened.set(file2, known);
+    return known;
+  }
+  const ix = openIndex(file2, root);
+  if (ix) {
+    opened.set(file2, ix);
+    if (opened.size > MAX_OPEN) {
+      const [oldest, handle] = opened.entries().next().value;
+      opened.delete(oldest);
+      handle.close();
+    }
+    try {
+      utimesSync(file2, /* @__PURE__ */ new Date(), /* @__PURE__ */ new Date());
+    } catch {
+    }
+    return ix;
+  }
+  if (!building.has(file2) && !failed.has(file2)) {
+    building.add(file2);
+    queue.push({ root, commit, file: file2 });
+    pump();
+  }
+  return null;
+}
+function pump() {
+  while (running < BUILDS && queue.length) {
+    const job = queue.shift();
+    running++;
+    new Promise((resolve, reject) => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: { searchIndex: job } });
+      worker.unref();
+      worker.once("error", reject);
+      worker.once("exit", (code) => code === 0 ? resolve() : reject(new Error(`exit ${code}`)));
+    }).catch(() => failed.add(job.file)).finally(() => {
+      building.delete(job.file);
+      running--;
+      pump();
+    });
+  }
+}
+function readWords(fd, at, count2) {
+  const out = new Uint32Array(count2);
+  if (count2) readSync(fd, new Uint8Array(out.buffer), 0, count2 * 4, at);
+  return out;
+}
+function readBytes(fd, at, count2) {
+  const out = Buffer.alloc(count2);
+  if (count2) readSync(fd, out, 0, count2, at);
+  return out;
+}
+function openIndex(file2, root) {
+  let fd;
+  try {
+    fd = openSync(file2, "r");
+  } catch {
+    return null;
+  }
+  try {
+    const [magic, format, files, keys, postings, oidBytes, , low, high] = readWords(fd, 0, HEADER_WORDS);
+    if (magic !== MAGIC || format !== FORMAT) throw new Error("stale");
+    const dir = readWords(fd, HEADER_WORDS * 4, BUCKETS + 1);
+    const entriesAt = HEADER_WORDS * 4 + (BUCKETS + 1) * 4;
+    const postingsAt = entriesAt + (keys + 1) * 8;
+    const recordsAt = postingsAt + postings;
+    const record2 = 12 + oidBytes;
+    const namesAt = recordsAt + files * record2;
+    const lookup = (key) => {
+      const lo = dir[key >>> 16];
+      const hi = dir[(key >>> 16) + 1];
+      if (lo === hi) return EMPTY;
+      const e = readWords(fd, entriesAt + lo * 8, (hi - lo + 1) * 2);
+      for (let i = 0; i < hi - lo; i++) {
+        if (e[2 * i] === key) return decode3(readBytes(fd, postingsAt + e[2 * i + 1], e[2 * i + 3] - e[2 * i + 1]));
+      }
+      return EMPTY;
+    };
+    const candidates = (ids) => {
+      if (!ids.length) return [];
+      const first = ids[0];
+      const span = ids.length > FEW ? readBytes(fd, recordsAt + first * record2, (ids[ids.length - 1] - first + 1) * record2) : null;
+      const recordOf = (id) => span ? span.subarray((id - first) * record2, (id - first + 1) * record2) : readBytes(fd, recordsAt + id * record2, record2);
+      const records = Array.from(ids, recordOf);
+      const nameAt = (r) => r.readUInt32LE(0);
+      const names = span ? readBytes(fd, namesAt + nameAt(records[0]), nameAt(records.at(-1)) + records.at(-1).readUInt32LE(4) - nameAt(records[0])) : null;
+      return records.map((r) => ({
+        path: names ? names.toString("utf8", nameAt(r) - nameAt(records[0]), nameAt(r) - nameAt(records[0]) + r.readUInt32LE(4)) : readBytes(fd, namesAt + nameAt(r), r.readUInt32LE(4)).toString("utf8"),
+        size: r.readUInt32LE(8),
+        oid: r.toString("hex", 12, 12 + oidBytes)
+      }));
+    };
+    return {
+      files,
+      bytes: high * 2 ** 32 + low,
+      find: (anchors) => candidates(findIn(files, anchors, lookup)),
+      read: async (wanted, use, signal, stop) => {
+        for (let i = 0; i < wanted.length && !signal.aborted && !stop(); ) {
+          const chunk = [];
+          for (let bytes = 0; i < wanted.length && (chunk.length === 0 || chunk.length < CHUNK && bytes + wanted[i].size <= READ_BYTES); i++) {
+            bytes += wanted[i].size;
+            chunk.push(wanted[i]);
+          }
+          const contents = chunk.map((f) => verified(path2.join(root, f.path), f.oid, f.size));
+          const missing = [...new Set(chunk.filter((_, k) => !contents[k]).map((f) => f.oid))];
+          const fetched = /* @__PURE__ */ new Map();
+          if (missing.length) {
+            const buf = await git(root, ["cat-file", "--batch"], [0], `${missing.join("\n")}
+`);
+            let pos = 0;
+            for (const oid of missing) {
+              const eol = buf.indexOf(10, pos);
+              const size = Number(buf.toString("latin1", pos, eol).split(" ")[2]);
+              fetched.set(oid, buf.subarray(eol + 1, eol + 1 + size));
+              pos = eol + 1 + size + 1;
+            }
+          }
+          chunk.forEach((f, k) => use(f, contents[k] ?? fetched.get(f.oid)));
+        }
+      },
+      close: () => closeSync(fd)
+    };
+  } catch {
+    closeSync(fd);
+    return null;
+  }
+}
+function verified(abs, oid, size) {
+  try {
+    const content = readFileSync2(abs);
+    if (content.length !== size) return null;
+    const digest = createHash2(oid.length === 64 ? "sha256" : "sha1").update(`blob ${size}\0`).update(content).digest("hex");
+    return digest === oid ? content : null;
+  } catch {
+    return null;
+  }
+}
+function decode3(bytes) {
+  let count2 = 0;
+  for (const b of bytes) if (b < 128) count2++;
+  const out = new Uint32Array(count2);
+  let id = 0;
+  for (let i = 0, n = 0; n < count2; n++) {
+    let delta = 0;
+    for (let shift = 0; ; shift += 7) {
+      const b = bytes[i++];
+      delta += (b & 127) * 2 ** shift;
+      if (b < 128) break;
+    }
+    id += delta;
+    out[n] = id;
+  }
+  return out;
+}
+function findIn(files, anchors, lookup) {
+  const seen = /* @__PURE__ */ new Map();
+  const get = (key) => {
+    let list = seen.get(key);
+    if (!list) seen.set(key, list = lookup(key));
+    return list;
+  };
+  const all = anchors.map((keys) => keys.map(get).sort((a, b) => a.length - b.length).reduce(intersect));
+  if (all.length === 1) return all[0];
+  const mark = new Uint8Array(files);
+  for (const ids of all) for (const id of ids) mark[id] = 1;
+  const out = [];
+  for (let id = 0; id < files; id++) if (mark[id]) out.push(id);
+  return Uint32Array.from(out);
+}
+function intersect(a, b) {
+  const out = new Uint32Array(Math.min(a.length, b.length));
+  let n = 0;
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] < b[j]) i++;
+    else if (a[i] > b[j]) j++;
+    else {
+      out[n++] = a[i];
+      i++;
+      j++;
+    }
+  }
+  return out.subarray(0, n);
+}
+async function buildIndex({ root, commit, file: file2 }) {
+  const listed = (await git(root, ["ls-tree", "-r", "-z", "--full-tree", commit])).toString("utf8").split("\0");
+  const byOid = /* @__PURE__ */ new Map();
+  for (const entry of listed) {
+    const tab = entry.indexOf("	");
+    if (tab < 0) continue;
+    const [mode, type, oid] = entry.slice(0, tab).split(" ");
+    if (type !== "blob" || mode === "120000") continue;
+    const paths = byOid.get(oid);
+    if (paths) paths.push(entry.slice(tab + 1));
+    else byOid.set(oid, [entry.slice(tab + 1)]);
+  }
+  const { skip, text } = await attributesOf(root, commit, [...byOid.values()].flat());
+  const oids = [...byOid.keys()].filter((oid) => byOid.get(oid).some((p) => !skip.has(p)));
+  const checked = (await git(root, ["cat-file", "--batch-check=%(objectsize)"], [0], `${oids.join("\n")}
+`)).toString("latin1").split("\n");
+  const pairs = new Pairs();
+  const kept = [];
+  const add = (oid, content) => {
+    const binary = content.subarray(0, PROBE).includes(0);
+    const paths = byOid.get(oid).filter((p) => !skip.has(p) && (!binary || text.has(p)));
+    if (!paths.length) return;
+    const keys = distinctKeys(content);
+    for (const p of paths) {
+      pairs.addAll(keys, kept.length);
+      kept.push({ path: p, oid, size: content.length });
+    }
+  };
+  const unread = [];
+  oids.forEach((oid, n) => {
+    const content = verified(path2.join(root, byOid.get(oid)[0]), oid, Number(checked[n]));
+    if (content) add(oid, content);
+    else unread.push(n);
+  });
+  for (let i = 0; i < unread.length; ) {
+    const batch = [];
+    for (let bytes = 0; i < unread.length && (batch.length === 0 || bytes + Number(checked[unread[i]]) <= READ_BYTES); i++) {
+      bytes += Number(checked[unread[i]]);
+      batch.push(oids[unread[i]]);
+    }
+    const buf = await git(root, ["cat-file", "--batch"], [0], `${batch.join("\n")}
+`);
+    let pos = 0;
+    for (const oid of batch) {
+      const eol = buf.indexOf(10, pos);
+      const size = Number(buf.toString("latin1", pos, eol).split(" ")[2]);
+      add(oid, buf.subarray(eol + 1, eol + 1 + size));
+      pos = eol + 1 + size + 1;
+    }
+  }
+  writeIndex(file2, kept, pairs);
+  prune(root, file2);
+}
+async function attributesOf(root, commit, paths) {
+  const skip = /* @__PURE__ */ new Set();
+  const text = /* @__PURE__ */ new Set();
+  if (!paths.length) return { skip, text };
+  const input2 = `${paths.join("\0")}\0`;
+  const read = (source) => git(root, ["check-attr", "-z", "--stdin", ...source ? ["--source", source] : [], "diff", "linguist-generated"], [0], input2);
+  const out = (await read(commit).catch(() => read(null))).toString("utf8").split("\0");
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    const [p, attr, value] = [out[i], out[i + 1], out[i + 2]];
+    if (attr === "linguist-generated" && (value === "set" || value === "true")) skip.add(p);
+    else if (attr === "diff" && value === "unset") skip.add(p);
+    else if (attr === "diff" && value === "set") text.add(p);
+  }
+  return { skip, text };
+}
+var slots = new Uint32Array(1 << 12);
+var stamps = new Uint32Array(1 << 12);
+var found = new Uint32Array(1 << 12);
+var count = 0;
+var epoch = 0;
+function distinctKeys(buf) {
+  if (++epoch === 4294967295) {
+    stamps.fill(0);
+    epoch = 1;
+  }
+  count = 0;
+  let h = 0;
+  let open2 = false;
+  let any2 = false;
+  let prev = 0;
+  let hasPrev = false;
+  let dashes = false;
+  const n = buf.length;
+  for (let i = 0; i <= n; i++) {
+    const c = i < n ? buf[i] : 32;
+    const kind = KIND[c];
+    if (kind !== 0) {
+      if (!open2) {
+        open2 = true;
+        any2 = false;
+        h = 2166136261;
+      }
+      if (kind !== 3) {
+        h = Math.imul(h ^ (kind === 2 ? c | 32 : c), 16777619);
+        any2 = true;
+      }
+      continue;
+    }
+    if (open2) {
+      open2 = false;
+      if (any2) {
+        const key = h >>> 0;
+        addKey(key);
+        if (hasPrev && dashes) addKey(pairOf(prev, key));
+        prev = key;
+        hasPrev = true;
+        dashes = false;
+      }
+    }
+    if (c === 45) dashes = true;
+    else hasPrev = false;
+  }
+  return found.subarray(0, count);
+}
+function addKey(key) {
+  const mask = slots.length - 1;
+  let s = Math.imul(key, 2654435761) & mask;
+  while (stamps[s] === epoch && slots[s] !== key) s = s + 1 & mask;
+  if (stamps[s] === epoch) return;
+  stamps[s] = epoch;
+  slots[s] = key;
+  if (count === found.length) found = grow(found, count * 2);
+  found[count++] = key;
+  if (count * 2 <= slots.length) return;
+  slots = new Uint32Array(slots.length * 2);
+  stamps = new Uint32Array(slots.length);
+  epoch = 1;
+  const m = slots.length - 1;
+  for (let k = 0; k < count; k++) {
+    let t = Math.imul(found[k], 2654435761) & m;
+    while (stamps[t] === 1) t = t + 1 & m;
+    stamps[t] = 1;
+    slots[t] = found[k];
+  }
+}
+function grow(a, size) {
+  const out = new Uint32Array(size);
+  out.set(a);
+  return out;
+}
+var Pairs = class {
+  keys = new Uint32Array(1 << 16);
+  ids = new Uint32Array(1 << 16);
+  count = 0;
+  addAll(keys, id) {
+    if (this.count + keys.length > this.keys.length) {
+      const size = Math.max(this.keys.length * 2, this.count + keys.length);
+      this.keys = grow(this.keys, size);
+      this.ids = grow(this.ids, size);
+    }
+    this.keys.set(keys, this.count);
+    this.ids.fill(id, this.count, this.count + keys.length);
+    this.count += keys.length;
+  }
+  sorted() {
+    let keys = this.keys.subarray(0, this.count);
+    let ids = this.ids.subarray(0, this.count);
+    let keys2 = new Uint32Array(this.count);
+    let ids2 = new Uint32Array(this.count);
+    for (const shift of [0, 16]) {
+      const count2 = new Uint32Array(BUCKETS + 1);
+      for (let i = 0; i < keys.length; i++) count2[(keys[i] >>> shift & 65535) + 1]++;
+      for (let i = 0; i < BUCKETS; i++) count2[i + 1] += count2[i];
+      for (let i = 0; i < keys.length; i++) {
+        const at = count2[keys[i] >>> shift & 65535]++;
+        keys2[at] = keys[i];
+        ids2[at] = ids[i];
+      }
+      [keys, keys2] = [keys2, keys];
+      [ids, ids2] = [ids2, ids];
+    }
+    return { keys, ids };
+  }
+};
+function writeIndex(file2, kept, pairs) {
+  const { keys, ids } = pairs.sorted();
+  let distinct = 0;
+  for (let i = 0; i < keys.length; i++) if (i === 0 || keys[i] !== keys[i - 1]) distinct++;
+  const entries = new Uint32Array((distinct + 1) * 2);
+  const dir = new Uint32Array(BUCKETS + 1);
+  let postings = new Uint8Array(Math.max(16, keys.length * 2));
+  let bytes = 0;
+  let e = 0;
+  let prev = 0;
+  for (let i = 0; i < keys.length; i++) {
+    if (i === 0 || keys[i] !== keys[i - 1]) {
+      entries[2 * e] = keys[i];
+      entries[2 * e + 1] = bytes;
+      e++;
+      prev = 0;
+    }
+    if (bytes + 5 > postings.length) {
+      const more = new Uint8Array(postings.length * 2);
+      more.set(postings);
+      postings = more;
+    }
+    let delta = ids[i] - prev;
+    prev = ids[i];
+    while (delta >= 128) {
+      postings[bytes++] = delta & 127 | 128;
+      delta >>>= 7;
+    }
+    postings[bytes++] = delta;
+  }
+  entries[2 * distinct] = 4294967295;
+  entries[2 * distinct + 1] = bytes;
+  for (let b = 0, k = 0; b <= BUCKETS; b++) {
+    while (k < distinct && entries[2 * k] >>> 16 < b) k++;
+    dir[b] = k;
+  }
+  const oidBytes = kept.length ? kept[0].oid.length / 2 : 20;
+  const record2 = 12 + oidBytes;
+  const records = Buffer.alloc(kept.length * record2);
+  const names = Buffer.from(kept.map((k) => k.path).join(""), "utf8");
+  let total = 0;
+  let nameAt = 0;
+  kept.forEach((k, i) => {
+    const length = Buffer.byteLength(k.path, "utf8");
+    records.writeUInt32LE(nameAt, i * record2);
+    records.writeUInt32LE(length, i * record2 + 4);
+    records.writeUInt32LE(k.size, i * record2 + 8);
+    records.write(k.oid, i * record2 + 12, "hex");
+    nameAt += length;
+    total += k.size;
+  });
+  const header = Uint32Array.from([MAGIC, FORMAT, kept.length, distinct, bytes, oidBytes, names.length, total % 2 ** 32, Math.floor(total / 2 ** 32), 0, 0, 0]);
+  mkdirSync(path2.dirname(file2), { recursive: true });
+  const temp = `${file2}.${process.pid}-${threadId}.tmp`;
+  const fd = openSync(temp, "w");
+  try {
+    for (const part of [header, dir, entries, postings.subarray(0, bytes), records, names]) {
+      const bytes2 = new Uint8Array(part.buffer, part.byteOffset, part.byteLength);
+      for (let off = 0; off < bytes2.length; ) off += writeSync(fd, bytes2, off, bytes2.length - off);
+    }
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(temp, file2);
+}
+function prune(root, keep) {
+  const dir = path2.dirname(keep);
+  const prefix = `${repoKey(root)}-`;
+  const now2 = Date.now();
+  const listed = readdirSync(dir).flatMap((name) => {
+    try {
+      return [{ name, at: statSync(path2.join(dir, name)).mtimeMs }];
+    } catch {
+      return [];
+    }
+  });
+  for (const { name, at } of listed) {
+    if (name.endsWith(".tmp") && now2 - at > 36e5 || name.endsWith(".idx") && now2 - at > UNUSED_MS) unlinkSafe(path2.join(dir, name));
+  }
+  const mine = listed.filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".idx") && path2.join(dir, f.name) !== keep).sort((a, b) => b.at - a.at);
+  for (const f of mine.slice(KEEP - 1)) unlinkSafe(path2.join(dir, f.name));
+}
+function unlinkSafe(file2) {
+  try {
+    unlinkSync(file2);
+  } catch {
+  }
+}
+
 // src/server/claude.ts
 import { spawn as spawn2 } from "node:child_process";
-import path2 from "node:path";
+import path3 from "node:path";
 import { createInterface } from "node:readline";
 var TIMEOUT_MS = 5 * 60 * 1e3;
 var MAX_ACTIVITY_CHARS = 80;
-var running = /* @__PURE__ */ new Set();
+var running2 = /* @__PURE__ */ new Set();
 function stopAll() {
-  for (const child of running) child.kill();
+  for (const child of running2) child.kill();
 }
 function ask(o) {
   const args = [
@@ -37451,7 +38050,7 @@ function ask(o) {
   if (o.resume && o.fork) args.push("--fork-session");
   return new Promise((resolve, reject) => {
     const child = spawn2("claude", args, { cwd: o.cwd, stdio: ["pipe", "pipe", "pipe"] });
-    running.add(child);
+    running2.add(child);
     const timer = setTimeout(() => child.kill(), TIMEOUT_MS);
     let settled = false;
     let sessionId = null;
@@ -37463,7 +38062,7 @@ function ask(o) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      running.delete(child);
+      running2.delete(child);
       if (err) reject(err);
       else if (result2 !== null) resolve({ sessionId, text: result2 });
       else reject(new Error(failure2 ?? (stderr.trim() || "Claude stopped without an answer.")));
@@ -37505,7 +38104,7 @@ function ask(o) {
 }
 function describe3(cwd, tool, input2) {
   const str = (k) => typeof input2[k] === "string" ? input2[k] : "";
-  if (tool === "Read") return `Reading ${path2.relative(cwd, str("file_path")) || str("file_path")}`;
+  if (tool === "Read") return `Reading ${path3.relative(cwd, str("file_path")) || str("file_path")}`;
   if (tool === "Grep") return `Searching for ${str("pattern")}`;
   if (tool === "Glob") return `Looking for ${str("pattern")}`;
   if (tool === "Bash") return `Running ${str("command").slice(0, MAX_ACTIVITY_CHARS)}`;
@@ -37519,47 +38118,16 @@ import { randomBytes as randomBytes2, randomInt, timingSafeEqual } from "node:cr
 import { readFile as readFile2 } from "node:fs/promises";
 import { createServer } from "node:http";
 import { isIP } from "node:net";
-import path6 from "node:path";
+import path7 from "node:path";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
 
 // src/engine/browse.ts
-import { createReadStream } from "node:fs";
+import { createReadStream, lstatSync as lstatSync2, readFileSync as readFileSync3 } from "node:fs";
 import { lstat as lstat2 } from "node:fs/promises";
-import { availableParallelism } from "node:os";
-import path3 from "node:path";
-
-// src/shared/search.ts
-var WORD = "A-Za-z0-9_";
-var IS_WORD = new RegExp(`[${WORD}]`);
-var PIECE = /([A-Za-z0-9]+(?:[_-]+[A-Za-z0-9]+)*)|[^A-Za-z0-9]+/g;
-var BETWEEN = "[_-]*";
-function nameParts(name) {
-  return name.split(/[_-]+|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/).filter(Boolean);
-}
-function parts(query, whole, matchCase, special) {
-  const q = query.trim();
-  const escape2 = (s) => s.replace(special, "\\$&");
-  return {
-    words: q.split(/\s+/).map((w) => matchCase ? escape2(w) : w.replace(PIECE, (piece, name) => name ? nameParts(name).join(BETWEEN) : escape2(piece))),
-    wordStart: whole && IS_WORD.test(q[0] ?? ""),
-    wordEnd: whole && IS_WORD.test(q[q.length - 1] ?? "")
-  };
-}
-function wordRegExp(query, whole, matchCase) {
-  if (!query.trim()) return null;
-  const { words, wordStart, wordEnd } = parts(query, whole, matchCase, /[.*+?^${}()|[\]\\]/g);
-  return new RegExp(`${wordStart ? `(?<![${WORD}])` : ""}${words.join("\\s+")}${wordEnd ? `(?![${WORD}])` : ""}`, matchCase ? "" : "i");
-}
-function wordPattern(query, whole, matchCase) {
-  const { words, wordStart, wordEnd } = parts(query, whole, matchCase, /[.*+?^${()|[\\]/g);
-  return `${wordStart ? `(^|[^${WORD}])` : ""}${words.join("[[:space:]]+")}${wordEnd ? `([^${WORD}]|$)` : ""}`;
-}
-function plainOf(query, matchCase) {
-  const plain = matchCase ? query.match(/[A-Za-z0-9_]+/g) ?? [] : (query.match(/[A-Za-z0-9]+/g) ?? []).flatMap(nameParts).map((p) => p.toLowerCase());
-  return [...new Set(plain)].sort((a, b) => b.length - a.length);
-}
+import { availableParallelism as availableParallelism2 } from "node:os";
+import path4 from "node:path";
 
 // src/shared/scope.ts
 var S = "[[:space:]]";
@@ -37768,8 +38336,8 @@ function scopeOf(text, no, col, name, filePath) {
   const binds = (l) => bound(l).length > 0;
   const param = (l) => listed(l).length > 0;
   const at = (k) => {
-    const found = k === no ? null : lang.module?.exec(lines[k - 1]);
-    return { kind: "bound", line: k, module: found?.slice(1).find((m) => m !== void 0) ?? null };
+    const found2 = k === no ? null : lang.module?.exec(lines[k - 1]);
+    return { kind: "bound", line: k, module: found2?.slice(1).find((m) => m !== void 0) ?? null };
   };
   const here = [...declared(line), ...bound(line), ...inList(lines, no) ? listed(line) : []];
   if (here.includes(col)) return { kind: "declared" };
@@ -37786,14 +38354,14 @@ function scopeOf(text, no, col, name, filePath) {
       if (list.params && param(l)) return at(k);
       continue;
     }
-    const opened = list;
+    const opened2 = list;
     list = null;
     if (i > min) continue;
-    const encloses = i < min || opened !== null;
+    const encloses = i < min || opened2 !== null;
     min = i;
     if (declares(l) || encloses && binds(l)) return at(k);
-    if (opened?.params && l.slice(l.lastIndexOf("(") + 1).split(",").some(param)) return at(k);
-    if (encloses && !opened && closesList(t)) list = { indent: i, params: !CONTROL.test(opener(lines, k, i)) };
+    if (opened2?.params && l.slice(l.lastIndexOf("(") + 1).split(",").some(param)) return at(k);
+    if (encloses && !opened2 && closesList(t)) list = { indent: i, params: !CONTROL.test(opener(lines, k, i)) };
   }
   return here.length ? at(no) : { kind: "free" };
 }
@@ -37963,20 +38531,35 @@ function mayBeField(line, col, name, filePath) {
 
 // src/engine/browse.ts
 var MAX_HIT_CHARS = 400;
-var GREP_LIMIT = availableParallelism();
+var GREP_LIMIT = availableParallelism2();
 var LEAD_CHARS = 100;
-var NOT_GENERATED = ":(exclude,attr:linguist-generated=true)";
+var NOT_GENERATED = [":(exclude,attr:linguist-generated=true)", ":(exclude,attr:linguist-generated)"];
 var IDENTIFIER = /^[\p{L}_$][\p{L}\p{N}_$]{0,199}$/u;
 var SPELLED = /^[\p{L}_$][\p{L}\p{N}_$-]{0,199}$/u;
 var WORD2 = /^\w+$/;
 var ASCII = /^[\x00-\x7f]*$/;
+var PROBE2 = 8e3;
+var BATCH_BYTES2 = 64 * 1024 * 1024;
+var NO_TREE = { files: 0, bytes: 0, find: () => [], read: async () => {
+}, close: () => {
+} };
+var MB = 1024 * 1024;
+var READ_MS_PER_MB = 4;
+var GREP_MS_PER_MB = 1.5;
+var PATHSPEC_MS = 5e-6;
+var SPAWN_MS = 5;
+var PATHSPEC_CHARS = process.platform === "win32" ? 24e3 : 256e3;
+var MAX_FIELD_LINE = 1e3;
+var SEARCH_LIMIT = 100;
+var DEFINITIONS_MS = 1500;
+var CHUNK_FILES = 64;
 function isRepoPath(p) {
   return p !== "" && !/[\0\n\r]/.test(p) && p.split("/").every((s) => s !== "" && s !== "." && s !== "..");
 }
 function repoOf(diff, filePath) {
   const repo = diff.repos.find((r) => r.error === null && (r.dir === "" || filePath.startsWith(`${r.dir}/`)));
   if (!repo) return null;
-  return { repo, root: path3.join(diff.repoRoot, repo.dir), rest: repo.dir ? filePath.slice(repo.dir.length + 1) : filePath };
+  return { repo, root: path4.join(diff.repoRoot, repo.dir), rest: repo.dir ? filePath.slice(repo.dir.length + 1) : filePath };
 }
 function sourceOf(diff, filePath) {
   const where = isRepoPath(filePath) ? repoOf(diff, filePath) : null;
@@ -38009,7 +38592,7 @@ async function openRepoFile(diff, filePath, old = false) {
     const blob = await blobAt(from.root, from.rev, from.rest);
     return blob && { size: blob.size, stream: gitStream(from.root, ["cat-file", "blob", blob.oid]) };
   }
-  const abs = path3.join(from.root, from.rest);
+  const abs = path4.join(from.root, from.rest);
   const st = await lstat2(abs).catch(() => null);
   return st?.isFile() ? { size: st.size, stream: createReadStream(abs) } : null;
 }
@@ -38019,7 +38602,7 @@ async function listRepoFiles(diff) {
     const rev = repo.headCommit ?? repo.oldCommit;
     if (!rev) return [];
     const prefix = repo.dir ? `${repo.dir}/` : "";
-    const listed = (await git(path3.join(diff.repoRoot, repo.dir), ["ls-tree", "-r", "-z", "--full-tree", rev])).toString("utf8");
+    const listed = (await git(path4.join(diff.repoRoot, repo.dir), ["ls-tree", "-r", "-z", "--full-tree", rev])).toString("utf8");
     return listed.split("\0").flatMap((entry) => {
       const tab = entry.indexOf("	");
       return tab > 0 && entry.split(" ", 2)[1] === "blob" ? [prefix + entry.slice(tab + 1)] : [];
@@ -38039,38 +38622,104 @@ async function readBlobAt(root, rev, rest) {
   if (blob.size > MAX_CONTENT_BYTES) return { kind: "tooLarge", size: blob.size };
   return classify(await git(root, ["cat-file", "blob", blob.oid]));
 }
-async function grepRepo(diff, query, whole, matchCase, signal, withDefs = true, onlyFields = false) {
-  const found = wordRegExp(query, whole, matchCase);
-  const every = globalOf(found);
+async function grepRepo(diff, query, whole, matchCase, signal, withDefs = true, onlyFields = false, limit = Infinity) {
+  const found2 = wordRegExp(query, whole, matchCase);
+  const every = globalOf(found2);
   const pattern = wordPattern(query, whole, matchCase);
   const same = matchCase ? pattern : pattern.toLowerCase();
   const defining = withDefs && isIdentifier(query) ? definer(query, matchCase) : null;
   const plain = plainOf(query, matchCase).filter((p) => p !== same);
-  const lines = whole && WORD2.test(query) ? ["-w", "-e", wordPattern(query, false, matchCase)] : [...plain.flatMap((p) => ["-e", p, "--and"]), "-e", pattern];
+  const fixed = matchCase && !/\s/.test(query) && (!whole || /\w/.test(query[0] ?? "") && /\w/.test(query.at(-1) ?? ""));
+  const lines = whole && WORD2.test(query) ? ["-w", "-e", wordPattern(query, false, matchCase)] : fixed ? [...whole ? ["-w"] : [], "-F", "-e", query] : [...plain.flatMap((p) => ["-e", p, "--and"]), "-e", pattern];
   const changed = new Set(diff.files.map((f) => f.path));
   const busy = searchable(diff).filter((r) => r.dir !== "" && diff.files.some((f) => f.path.startsWith(`${r.dir}/`)));
   const far = (p) => changed.has(p) ? 0 : busy.length === 0 || busy.some((r) => p.startsWith(`${r.dir}/`)) ? 1 : 2;
+  const defsFirst = byPlace((p) => changed.has(p) ? 0 : 1);
   const hits = [];
   const defs = [];
   const fieldish = [];
   const match = ["-E", ...ignoreCase(matchCase), ...lines];
-  const scan = { literal: matchCase && WORD2.test(query), bytes: !matchCase && ASCII.test(query) };
-  const local = await grepLines(diff, searchable(diff), match, null, signal, scan, (filePath, no, text) => {
-    const may = mayDeclare(filePath, text, every);
-    if (onlyFields && !may) return;
-    const at = found?.exec(text)?.index ?? -1;
-    const defined = defining?.test(filePath, text) ?? false;
-    if (at >= 0 || !defined) {
-      const hit = hitOf(filePath, no, text, at);
-      hits.push(hit);
-      if (may) fieldish.push(hit);
-    }
-    if (defined) defs.push(hitOf(filePath, no, text, defining.at(text)));
-  });
+  const scan = { literal: matchCase && (WORD2.test(query) || fixed), bytes: !matchCase && ASCII.test(query) };
+  const anchors = anchorsOf(query, whole, matchCase);
+  const indexed = anchors && { anchors, line: lineRegExp(query, whole, matchCase) };
+  const canDefine = defining !== null || SPELLED.test(query.trim());
+  const tallies = /* @__PURE__ */ new Map();
+  const described = /* @__PURE__ */ new Set();
+  const deadline = Date.now() + DEFINITIONS_MS;
+  let late2 = false;
+  const full = (repo) => {
+    const t = tallies.get(repo);
+    if (t === void 0 || !(onlyFields || t.refs > limit)) return false;
+    if (!canDefine || t.defs > limit) return true;
+    if (limit === Infinity || Date.now() < deadline) return false;
+    late2 = true;
+    return true;
+  };
+  const sink = {
+    line: (repo, filePath, no, text) => {
+      if (!changed.has(filePath) && full(repo)) return;
+      let t = tallies.get(repo);
+      if (!t) tallies.set(repo, t = { refs: 0, defs: 0, pending: [] });
+      const may = mayDeclare(filePath, text, every);
+      if (onlyFields && !may) return;
+      const at = found2?.exec(text)?.index ?? -1;
+      const defined = defining?.test(filePath, text) ?? false;
+      if (at >= 0 || !defined) {
+        const hit = hitOf(filePath, no, text, at);
+        hits.push(hit);
+        if (may) {
+          fieldish.push(hit);
+          t.pending.push(hit);
+        } else if (!defined) t.refs++;
+      }
+      if (defined) {
+        defs.push(hitOf(filePath, no, text, defining.at(text)));
+        t.defs++;
+      }
+    },
+    file: (repo, filePath, read) => {
+      const t = tallies.get(repo);
+      if (!t?.pending.length) return;
+      const text = read();
+      if (text === null) return;
+      describeText(filePath, text, /* @__PURE__ */ new Map([[filePath, t.pending]]), every);
+      for (const h of t.pending) {
+        if (h.role === "field") t.defs++;
+        else t.refs++;
+      }
+      t.pending = [];
+      described.add(filePath);
+    },
+    full
+  };
+  const local = await grepLines(diff, searchable(diff), match, null, signal, scan, indexed, sink);
   hits.sort(byPlace(far));
-  defs.sort(byPlace((p) => changed.has(p) ? 0 : 1));
-  if (!signal.aborted) await describe4(diff, fieldish, every, local);
-  return { hits, defs };
+  defs.sort(defsFirst);
+  const rest = fieldish.filter((h) => !described.has(h.path)).sort(defsFirst);
+  const settled = fieldish.filter((h) => described.has(h.path) && h.role === "field");
+  const unread = signal.aborted ? /* @__PURE__ */ new Set() : await describe4(diff, rest, every, local, limit, defsFirst, settled);
+  if (limit === Infinity) return { hits, defs, more: { hits: false, defs: false } };
+  const idOf = (h) => `${h.path}\0${h.no}`;
+  const defIds = new Set(defs.map(idOf));
+  const open2 = new Set(rest.filter((h) => unread.has(h.path)));
+  const early = [];
+  for (let i = 0, plain2 = 0; i < hits.length && plain2 <= limit; i++) {
+    const h = hits[i];
+    if (open2.has(h)) early.push(h);
+    else if (h.role !== "field" && !defIds.has(idOf(h))) plain2++;
+  }
+  if (early.length && !signal.aborted) await describe4(diff, early, every, local);
+  for (const h of early) open2.delete(h);
+  const unknown2 = open2;
+  const definitions = [...defs, ...hits.filter((h) => h.role === "field" && !defIds.has(idOf(h)))].sort(defsFirst);
+  const keptDefs = new Set(definitions.slice(0, limit).map(idOf));
+  const refs = hits.filter((h) => h.role !== "field" && !defIds.has(idOf(h)) && !unknown2.has(h));
+  const keptRefs = new Set(refs.slice(0, limit));
+  return {
+    hits: hits.filter((h) => keptRefs.has(h) || (h.role === "field" || defIds.has(idOf(h))) && keptDefs.has(idOf(h))),
+    defs: defs.filter((h) => keptDefs.has(idOf(h))),
+    more: { hits: refs.length > limit || unknown2.size > 0, defs: definitions.length > limit || unread.size > 0 || late2 }
+  };
 }
 function definer(name, matchCase) {
   const spelled = wordPattern(name, false, matchCase);
@@ -38082,40 +38731,57 @@ function definer(name, matchCase) {
     at: (text) => word?.exec(text)?.index ?? -1
   };
 }
-var globalOf = (found) => found && new RegExp(found.source, `${found.flags.replace("g", "")}g`);
+var globalOf = (found2) => found2 && new RegExp(found2.source, `${found2.flags.replace("g", "")}g`);
 var namesIn = (line, every) => every ? [...line.matchAll(every)].filter((m) => SPELLED.test(m[0]) && !/[\w$]/.test((line[m.index - 1] ?? "") + (line[m.index + m[0].length] ?? ""))) : [];
-var mayDeclare = (filePath, line, every) => namesIn(line, every).some((m) => mayBeField(line, m.index, m[0], filePath));
-async function describe4(diff, hits, every, local = /* @__PURE__ */ new Map()) {
+var mayDeclare = (filePath, line, every) => line.length <= MAX_FIELD_LINE && namesIn(line, every).some((m) => mayBeField(line, m.index, m[0], filePath));
+async function describe4(diff, hits, every, local = /* @__PURE__ */ new Map(), limit = Infinity, order, settled = []) {
   const byPath2 = /* @__PURE__ */ new Map();
   for (const h of hits) {
     const list = byPath2.get(h.path);
     if (list) list.push(h);
     else byPath2.set(h.path, [h]);
   }
-  await eachText(diff, [...byPath2.keys()], local, (filePath, text) => {
-    const read = reader(text);
-    const roles = rolesOf(text, filePath, read);
-    for (const h of byPath2.get(filePath)) {
-      const line = read.lines[h.no - 1] ?? "";
-      if (namesIn(line, every).some((m) => mayBeField(line, m.index, m[0], filePath) && roles(h.no, m.index, m[0]) === "field")) h.role = "field";
-    }
-  });
+  const use = (filePath, text) => describeText(filePath, text, byPath2, every);
+  const unread = [...byPath2.keys()];
+  if (limit === Infinity || !order) {
+    await eachText(diff, unread, local, use);
+    return /* @__PURE__ */ new Set();
+  }
+  let fields = 0;
+  for (let i = 0; i < unread.length; i += CHUNK_FILES) {
+    const chunk = unread.slice(i, i + CHUNK_FILES);
+    await eachText(diff, chunk, local, use);
+    const last = byPath2.get(chunk[chunk.length - 1]).at(-1);
+    for (const p of chunk) fields += byPath2.get(p).filter((h) => h.role === "field").length;
+    const before = settled.filter((h) => order(h, last) <= 0).length;
+    if (fields + before > limit) return new Set(unread.slice(i + CHUNK_FILES));
+  }
+  return /* @__PURE__ */ new Set();
+}
+function describeText(filePath, text, byPath2, every) {
+  const read = reader(text);
+  const roles = rolesOf(text, filePath, read);
+  for (const h of byPath2.get(filePath)) {
+    const line = read.lines[h.no - 1] ?? "";
+    if (namesIn(line, every).some((m) => mayBeField(line, m.index, m[0], filePath) && roles(h.no, m.index, m[0]) === "field")) h.role = "field";
+  }
 }
 async function eachText(diff, paths, local, use) {
   const changed = new Map(diff.files.map((f) => [f.path, f]));
   const wanted = /* @__PURE__ */ new Map();
   for (const p of paths) {
     const file2 = changed.get(p);
-    if (file2) {
-      if (file2.newContent !== null) use(p, file2.newContent);
+    if (file2?.newContent != null) {
+      use(p, file2.newContent);
       continue;
     }
+    if (file2 && (file2.binary || file2.status === "deleted")) continue;
     const where = repoOf(diff, p);
     if (!where) continue;
     const rev = where.repo.headCommit;
-    if (!rev || local.get(where.repo)?.has(where.rest) === false) {
-      const content = readWorkTree(where.root, where.rest);
-      if (content.kind === "text") use(p, content.text);
+    if (!rev || !file2 && local.get(where.repo)?.has(where.rest) === false) {
+      const text = readText(path4.join(where.root, where.rest));
+      if (text !== null) use(p, text);
       continue;
     }
     const list = wanted.get(where.repo) ?? { root: where.root, rev, rests: [] };
@@ -38125,21 +38791,27 @@ async function eachText(diff, paths, local, use) {
   await mapLimit([...wanted], REPO_LIMIT, async ([repo, { root, rev, rests }]) => {
     const names = (list) => list.map((r) => `${rev}:${r}
 `).join("");
-    const sizes = (await git(root, ["cat-file", "--batch-check=%(objecttype) %(objectsize)"], [0], names(rests))).toString("utf8").split("\n");
-    const small = rests.filter((_, n) => {
-      const [type, size] = (sizes[n] ?? "").split(" ");
-      return type === "blob" && Number(size) <= MAX_CONTENT_BYTES;
+    const checked = (await git(root, ["cat-file", "--batch-check=%(objecttype) %(objectsize)"], [0], names(rests))).toString("utf8").split("\n");
+    const blobs = rests.flatMap((rest, n) => {
+      const [type, size] = (checked[n] ?? "").split(" ");
+      return type === "blob" ? [{ rest, size: Number(size) }] : [];
     });
-    if (!small.length) return;
-    const buf = await git(root, ["cat-file", "--batch"], [0], names(small));
-    let at = 0;
-    for (const rest of small) {
-      const eol = buf.indexOf(10, at);
-      if (eol < 0) break;
-      const size = Number(buf.toString("utf8", at, eol).split(" ")[2]);
-      const content = classify(buf.subarray(eol + 1, eol + 1 + size));
-      at = eol + 1 + size + 1;
-      if (content.kind === "text") use(repo.dir ? `${repo.dir}/${rest}` : rest, content.text);
+    for (let i = 0; i < blobs.length; ) {
+      const batch = [];
+      for (let bytes = 0; i < blobs.length && (batch.length === 0 || bytes + blobs[i].size <= BATCH_BYTES2); i++) {
+        bytes += blobs[i].size;
+        batch.push(blobs[i].rest);
+      }
+      const buf = await git(root, ["cat-file", "--batch"], [0], names(batch));
+      let at = 0;
+      for (const rest of batch) {
+        const eol = buf.indexOf(10, at);
+        if (eol < 0) break;
+        const size = Number(buf.toString("latin1", at, eol).split(" ")[2]);
+        const text = textOf(buf.subarray(eol + 1, eol + 1 + size));
+        at = eol + 1 + size + 1;
+        if (text !== null) use(repo.dir ? `${repo.dir}/${rest}` : rest, text);
+      }
     }
   });
 }
@@ -38147,10 +38819,10 @@ var byPlace = (far) => (a, b) => far(a.path) - far(b.path) || compareText(a.path
 var searchable = (diff) => diff.repos.filter((r) => r.error === null);
 async function nearestFirst(groups, find) {
   for (const repos of groups) {
-    const found = repos.length ? await find(repos) : null;
-    if (found?.hits.length) return found;
+    const found2 = repos.length ? await find(repos) : null;
+    if (found2?.hits.length) return found2;
   }
-  return { hits: [] };
+  return { hits: [], more: false };
 }
 var ignoreCase = (matchCase) => matchCase ? [] : ["-i"];
 var isIdentifier = (name) => IDENTIFIER.test(name);
@@ -38158,8 +38830,9 @@ async function findDefinitions(diff, name, from, click, signal) {
   const text = click ? (await readRepoFile(diff, from))?.text ?? null : null;
   const scoped = click && text !== null ? scopeOf(text, click.line, click.col, name, from) : { kind: "free" };
   const member = scoped.kind === "member" && !scoped.call;
-  const only = (hits) => ({ hits, declared: false, member, byName: false });
-  const itself = { hits: [], declared: true, member, byName: false };
+  const capped = (found3) => ({ ...found3, hits: found3.hits.slice(0, SEARCH_LIMIT), more: found3.more || found3.hits.length > SEARCH_LIMIT });
+  const only = (hits) => capped({ hits, declared: false, member, byName: false, more: false });
+  const itself = { hits: [], declared: true, member, byName: false, more: false };
   const lineOf = (no) => {
     const line = text.split("\n")[no - 1];
     return hitOf(from, no, line, line.indexOf(name));
@@ -38171,20 +38844,24 @@ async function findDefinitions(diff, name, from, click, signal) {
   const exts = language.exts.length ? language.exts : null;
   const own2 = repoOf(diff, from)?.repo;
   const all = searchable(diff);
+  const anchors = WORD2.test(name) ? anchorsOf(name, true, true) : null;
+  const indexed = anchors && { anchors, line: lineRegExp(name, true, true) };
   const lookUp = (patterns) => {
     const tests = patterns.map((p) => new RegExp(fromPosix(p)));
     const match = ["-E", ...WORD2.test(name) ? ["-w"] : [], "-e", escaped];
     return nearestFirst(own2 ? [[own2], all.filter((r) => r !== own2)] : [all], async (repos) => {
       const hits = [];
-      await grepLines(diff, repos, match, exts, signal, { literal: WORD2.test(name), bytes: false }, (filePath, no, text2) => {
-        if (tests.some((t) => t.test(text2))) hits.push(hitOf(filePath, no, text2, text2.indexOf(name)));
+      await grepLines(diff, repos, match, exts, signal, { literal: WORD2.test(name), bytes: false }, indexed, {
+        line: (_, filePath, no, text2) => {
+          if (tests.some((t) => t.test(text2))) hits.push(hitOf(filePath, no, text2, text2.indexOf(name)));
+        }
       });
-      return { hits: hits.sort(byPlace(() => 0)) };
+      return { hits: hits.sort(byPlace(() => 0)), more: false };
     });
   };
   const fields = async () => {
-    const lines = await grepRepo(diff, name, true, true, signal, false, true);
-    return { hits: lines.hits.filter((h) => h.role === "field") };
+    const lines = await grepRepo(diff, name, true, true, signal, false, true, SEARCH_LIMIT);
+    return { hits: lines.hits.filter((h) => h.role === "field"), more: lines.more.defs };
   };
   const methods = () => lookUp(language.patterns(escaped));
   const fieldsHere = async () => {
@@ -38197,37 +38874,37 @@ async function findDefinitions(diff, name, from, click, signal) {
     await describe4(diff, hits, every);
     return hits.filter((h) => h.role === "field");
   };
-  let found;
+  let found2;
   let byName = false;
-  if (scoped.kind !== "member") found = await lookUp([...language.patterns(escaped), ...language.values(escaped)]);
+  if (scoped.kind !== "member") found2 = await lookUp([...language.patterns(escaped), ...language.values(escaped)]);
   else if (scoped.call) {
-    found = await methods();
-    if (!found.hits.length) {
-      found = await fields();
-      byName = found.hits.length > 0;
+    found2 = await methods();
+    if (!found2.hits.length) {
+      found2 = await fields();
+      byName = found2.hits.length > 0;
     }
   } else {
     const mine = scoped.own ? await fieldsHere() : [];
-    if (mine.length === 1) found = { hits: mine };
+    if (mine.length === 1) found2 = { hits: mine, more: false };
     else {
       const [declared, defined] = await Promise.all([fields(), methods()]);
       byName = declared.hits.length > 0;
-      found = byName ? declared : defined;
+      found2 = byName ? declared : defined;
     }
   }
   const clicked = click && text !== null ? text.split("\n")[click.line - 1] ?? "" : "";
-  if (click && clicked.indexOf(name) === click.col && found.hits.some((h) => h.path === from && h.no === click.line)) return itself;
+  if (click && clicked.indexOf(name) === click.col && found2.hits.some((h) => h.path === from && h.no === click.line)) return itself;
   if (scoped.kind === "bound") {
-    const imported = inModule(found.hits, scoped.module, from);
-    return only(imported.length ? imported : found.hits.length === 1 ? found.hits : [lineOf(scoped.line)]);
+    const imported = inModule(found2.hits, scoped.module, from);
+    return only(imported.length ? imported : found2.hits.length === 1 ? found2.hits : [lineOf(scoped.line)]);
   }
-  const here = scoped.kind === "free" || scoped.own ? found.hits.filter((h) => h.path === from) : [];
-  return here.length === 1 ? only(here) : { ...found, declared: false, member, byName };
+  const here = (scoped.kind === "free" || scoped.own) && !found2.more ? found2.hits.filter((h) => h.path === from) : [];
+  return here.length === 1 ? only(here) : capped({ ...found2, declared: false, member, byName });
 }
 function inModule(hits, module, from) {
   const bare = (p) => p.replace(/\.[^./]+$/, "").replace(/\/(?:index|__init__|mod)$/, "");
   if (module.startsWith(".") && module.includes("/")) {
-    const target = bare(path3.posix.join(path3.posix.dirname(from), module));
+    const target = bare(path4.posix.join(path4.posix.dirname(from), module));
     return hits.filter((h) => bare(h.path) === target);
   }
   const words = module.split(/[./:]+/).filter((w) => w && w !== "crate" && w !== "self" && w !== "super");
@@ -38240,31 +38917,58 @@ function inModule(hits, module, from) {
   }
   return [];
 }
-async function grepLines(diff, repos, match, exts, signal, scan, onLine) {
+async function grepLines(diff, repos, match, exts, signal, scan, indexed, sink) {
   const local = /* @__PURE__ */ new Map();
   const pathspecs = exts ? exts.map((e) => `*.${e}`) : ["."];
   const wanted = (p) => !exts || exts.some((e) => p.endsWith(`.${e}`));
-  const most = !scan.literal ? GREP_LIMIT / 2 : repos.length === 1 ? 1 : 2;
-  const threads = Math.max(1, Math.floor(Math.min(most, GREP_LIMIT / repos.length)));
+  const plans = new Map(repos.map((r) => [r, indexed ? planOf(diff, r, indexed.anchors, wanted) : null]));
+  for (const [repo, grep] of chooseReads([...plans].flatMap(([r, p]) => p ? [[r, p]] : []))) {
+    if (grep === "all" && repo.headCommit) plans.set(repo, null);
+    else plans.get(repo).paths = grep;
+  }
+  const grepped = repos.filter((r) => {
+    const plan = plans.get(r);
+    return !plan || plan.paths !== null;
+  }).length;
+  const most = !scan.literal ? GREP_LIMIT / 2 : grepped <= 1 ? 1 : 2;
+  const threads = Math.max(1, Math.floor(Math.min(most, GREP_LIMIT / Math.max(1, grepped))));
   await mapLimit(repos, GREP_LIMIT, async (repo) => {
     const prefix = repo.dir ? `${repo.dir}/` : "";
-    const root = path3.join(diff.repoRoot, repo.dir);
-    const run = (where, specs, strip) => gitLines(
-      root,
-      ["grep", "--no-color", `--threads=${threads}`, "-n", "-z", "-I", ...match, ...where, "--", ...specs, NOT_GENERATED],
-      (line) => {
-        const a = line.indexOf("\0");
-        const b = line.indexOf("\0", a + 1);
-        if (a < 0 || b < 0) return true;
-        const file2 = line.slice(0, a);
-        onLine(prefix + (file2.startsWith(strip) ? file2.slice(strip.length) : file2), Number(line.slice(a + 1, b)), line.slice(b + 1));
-        return true;
-      },
-      [0, 1],
-      signal,
-      scan.bytes ? { LC_ALL: "C" } : {}
-    );
+    const root = path4.join(diff.repoRoot, repo.dir);
+    const run = async (where, specs, strip, stops = false) => {
+      let last = "";
+      const ended = () => last && stops && !where.length && sink.file?.(repo, prefix + last, () => readText(path4.join(root, last)));
+      await gitLines(
+        root,
+        ["grep", "--no-color", `--threads=${threads}`, "-n", "-z", "-I", ...match, ...where, "--", ...specs, ...NOT_GENERATED],
+        (line) => {
+          const a = line.indexOf("\0");
+          const b = line.indexOf("\0", a + 1);
+          if (a < 0 || b < 0) return true;
+          const raw = line.slice(0, a);
+          const file2 = raw.startsWith(strip) ? raw.slice(strip.length) : raw;
+          if (file2 !== last) {
+            ended();
+            last = file2;
+            if (stops && sink.full?.(repo)) return false;
+          }
+          sink.line(repo, prefix + file2, Number(line.slice(a + 1, b)), line.slice(b + 1));
+          return true;
+        },
+        [0, 1],
+        signal,
+        scan.bytes ? { LC_ALL: "C" } : {}
+      );
+      ended();
+    };
     const rev = repo.headCommit;
+    const plan = plans.get(repo);
+    if (plan) {
+      await scanOverlay(repo, plan.overlay, root, prefix, rev, indexed.line, wanted, signal, sink);
+      if (!plan.paths) return readIndexed(repo, plan, prefix, indexed.line, signal, sink);
+      const specs = plan.paths === "all" ? [...pathspecs, ...[...plan.replaced].map((p) => `:(exclude,literal)${p}`)] : plan.paths;
+      return rev ? run([rev], specs, `${rev}:`, true) : run([], specs, "", true);
+    }
     if (!rev) {
       const added = diff.files.some((f) => f.status === "added" && f.path.startsWith(prefix));
       return run(added ? ["--untracked"] : [], pathspecs, "");
@@ -38280,6 +38984,89 @@ async function grepLines(diff, repos, match, exts, signal, scan, onLine) {
   });
   return local;
 }
+function prepareSearch(diff) {
+  for (const repo of searchable(diff)) indexOf(diff, repo);
+}
+function indexOf(diff, repo) {
+  const commit = repo.headCommit ?? repo.oldCommit;
+  const prefix = repo.dir ? `${repo.dir}/` : "";
+  const attributes = (f) => f.path.startsWith(prefix) && path4.posix.basename(f.path) === ".gitattributes";
+  if (!repo.headCommit && diff.files.some(attributes)) return null;
+  return commit ? treeIndex(path4.join(diff.repoRoot, repo.dir), commit) : NO_TREE;
+}
+function planOf(diff, repo, anchors, wanted) {
+  const ix = indexOf(diff, repo);
+  if (!ix) return null;
+  const prefix = repo.dir ? `${repo.dir}/` : "";
+  const overlay = diff.files.filter((f) => f.path.startsWith(prefix));
+  const replaced = new Set(overlay.flatMap((f) => f.oldPath === null ? [f.path] : [f.path, f.oldPath]).map((p) => p.slice(prefix.length)));
+  const files = ix.find(anchors).filter((f) => wanted(f.path) && !replaced.has(f.path)).sort((a, b) => compareText(a.path, b.path));
+  const bytes = files.reduce((n, f) => n + f.size, 0);
+  return { ix, files, bytes, overlay, replaced, paths: null };
+}
+function chooseReads(plans) {
+  const costed = plans.map(([repo, plan]) => {
+    const read = READ_MS_PER_MB * plan.bytes / MB;
+    const all = GREP_MS_PER_MB * plan.ix.bytes / MB + SPAWN_MS;
+    const paths = plan.files.map((f) => `:(literal)${f.path}`);
+    const fits = paths.reduce((n, p) => n + p.length + 1, 0) <= PATHSPEC_CHARS;
+    const some = fits ? PATHSPEC_MS * paths.length * plan.ix.files + GREP_MS_PER_MB * plan.bytes / MB + SPAWN_MS : Infinity;
+    return { repo, read, grep: Math.min(all, some), how: some < all ? paths : "all" };
+  });
+  costed.sort((a, b) => b.grep - a.grep);
+  let best = 0;
+  let bestCost = Infinity;
+  let reading = 0;
+  for (let k = 0; k <= costed.length; k++) {
+    const cost = Math.max(reading, costed[k]?.grep ?? 0);
+    if (cost < bestCost) {
+      bestCost = cost;
+      best = k;
+    }
+    if (k < costed.length) reading += costed[k].read;
+  }
+  return new Map(costed.slice(best).filter((c) => c.read >= SPAWN_MS).map((c) => [c.repo, c.how]));
+}
+async function readIndexed(repo, { ix, files }, prefix, line, signal, sink) {
+  await ix.read(files, (f, content) => scanText(repo, prefix + f.path, content.toString("utf8"), line, sink), signal, () => sink.full?.(repo) ?? false);
+}
+async function scanOverlay(repo, overlay, root, prefix, rev, line, wanted, signal, sink) {
+  for (const f of overlay) {
+    if (signal.aborted) return;
+    if (f.status === "deleted" || f.binary || f.generated || !wanted(f.path)) continue;
+    const rest = f.path.slice(prefix.length);
+    const text = f.newContent ?? (rev ? textOf(await git(root, ["cat-file", "blob", `${rev}:${rest}`]).catch(() => Buffer.alloc(0))) : readText(path4.join(root, rest)));
+    if (text !== null) scanText(repo, f.path, text, line, sink);
+  }
+}
+function scanText(repo, filePath, text, line, sink) {
+  scanLines(text, line, (no, lineText) => sink.line(repo, filePath, no, lineText));
+  sink.file?.(repo, filePath, () => text);
+}
+function scanLines(text, re, use) {
+  re.lastIndex = 0;
+  let no = 1;
+  let start = 0;
+  let end = text.indexOf("\n");
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    while (end !== -1 && end < m.index) {
+      no++;
+      start = end + 1;
+      end = text.indexOf("\n", start);
+    }
+    use(no, text.slice(start, end === -1 ? text.length : end));
+    if (end === -1) return;
+    re.lastIndex = end + 1;
+  }
+}
+function readText(abs) {
+  try {
+    return lstatSync2(abs).isFile() ? textOf(readFileSync3(abs)) : null;
+  } catch {
+    return null;
+  }
+}
+var textOf = (buf) => buf.subarray(0, PROBE2).includes(0) ? null : buf.toString("utf8");
 async function changedFrom(root, rev) {
   const [flags, names] = await Promise.all([git(root, ["ls-files", "-v", "-z"]), git(root, ["diff-index", "--name-only", "-z", "--no-renames", rev, "--"])]);
   if (/(?:^|\0)[a-zS] /.test(flags.toString("utf8"))) return null;
@@ -38292,7 +39079,7 @@ function hitOf(filePath, no, text, at) {
 }
 
 // src/server/review.ts
-import path4 from "node:path";
+import path5 from "node:path";
 
 // src/shared/comments.ts
 var lineNumbers = ({ start, end }) => start === end ? `${start}` : `${start}\u2013${end}`;
@@ -38307,8 +39094,8 @@ var MAX_MESSAGE_CHARS = 2e4;
 var MAX_SNIPPET_LINES = 8;
 var indent = (text, prefix) => text.replace(/^/gm, prefix);
 function formatChanges(diff, messages = /* @__PURE__ */ new Map()) {
-  const count = sum(diff.files, (f) => changeIds(f).length);
-  const out = [`${summarize(diff)}, ${plural2(count, "change")}. Each change starts with its id.`, ...describeFailures(diff)];
+  const count2 = sum(diff.files, (f) => changeIds(f).length);
+  const out = [`${summarize(diff)}, ${plural2(count2, "change")}. Each change starts with its id.`, ...describeFailures(diff)];
   if (diff.commits.length) {
     const shown = diff.commits.slice(-MAX_COMMITS_LISTED);
     out.push("", diff.commitCount > shown.length ? `Commits (newest ${shown.length} of ${diff.commitCount}, oldest first):` : "Commits, oldest first:");
@@ -38329,7 +39116,7 @@ async function commitMessages(diff) {
   const messages = /* @__PURE__ */ new Map();
   await Promise.all(
     [...byRepo].map(async ([dir, shas]) => {
-      const log = await gitText(path4.join(diff.repoRoot, dir), ["log", "-z", "--no-walk=unsorted", "--format=%H%x1f%b", ...shas, "--"]);
+      const log = await gitText(path5.join(diff.repoRoot, dir), ["log", "-z", "--no-walk=unsorted", "--format=%H%x1f%b", ...shas, "--"]);
       for (const rec of log.split("\0")) {
         const [sha = "", body = ""] = rec.split("");
         if (body.trim()) messages.set(sha.trim(), body.trim());
@@ -38585,21 +39372,21 @@ function unknownIds(diff, topics) {
 }
 
 // src/server/store.ts
-import { createHash as createHash2 } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync as readFileSync2, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import path5 from "node:path";
-var DIR = process.env.CLAUDE_PLUGIN_DATA ? path5.join(process.env.CLAUDE_PLUGIN_DATA, "reviews") : null;
-var FORMAT = 1;
+import { createHash as createHash3 } from "node:crypto";
+import { mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync4, renameSync as renameSync2, statSync as statSync2, unlinkSync as unlinkSync2, writeFileSync } from "node:fs";
+import path6 from "node:path";
+var DIR2 = process.env.CLAUDE_PLUGIN_DATA ? path6.join(process.env.CLAUDE_PLUGIN_DATA, "reviews") : null;
+var FORMAT2 = 1;
 var KEEP_MS = 3 * 24 * 60 * 60 * 1e3;
 var filled = (c) => ({ ...c, excluded: c.excluded ?? [] });
-function fileFor(session, repo) {
-  return path5.join(DIR, `${session}-${createHash2("sha256").update(repo).digest("hex").slice(0, 16)}.json`);
+function fileFor2(session, repo) {
+  return path6.join(DIR2, `${session}-${createHash3("sha256").update(repo).digest("hex").slice(0, 16)}.json`);
 }
 function loadState(session, repo) {
-  if (!DIR) return null;
+  if (!DIR2) return null;
   try {
-    const saved = JSON.parse(readFileSync2(fileFor(session, repo), "utf8"));
-    if (saved.format !== FORMAT) return null;
+    const saved = JSON.parse(readFileSync4(fileFor2(session, repo), "utf8"));
+    if (saved.format !== FORMAT2) return null;
     const state = saved.state;
     return {
       ...state,
@@ -38611,22 +39398,22 @@ function loadState(session, repo) {
   }
 }
 function saveState(session, repo, state) {
-  if (!DIR) return;
-  const file2 = fileFor(session, repo);
+  if (!DIR2) return;
+  const file2 = fileFor2(session, repo);
   try {
-    mkdirSync(DIR, { recursive: true, mode: 448 });
-    writeFileSync(`${file2}.tmp`, JSON.stringify({ format: FORMAT, repo, state }), { mode: 384 });
-    renameSync(`${file2}.tmp`, file2);
+    mkdirSync2(DIR2, { recursive: true, mode: 448 });
+    writeFileSync(`${file2}.tmp`, JSON.stringify({ format: FORMAT2, repo, state }), { mode: 384 });
+    renameSync2(`${file2}.tmp`, file2);
   } catch (err) {
     console.error(`diff-review: could not save the review of ${repo}: ${errorMessage(err)}`);
   }
 }
 function dropOldStates() {
-  if (!DIR) return;
+  if (!DIR2) return;
   try {
-    for (const name of readdirSync(DIR)) {
-      const file2 = path5.join(DIR, name);
-      if (Date.now() - statSync(file2).mtimeMs > KEEP_MS) unlinkSync(file2);
+    for (const name of readdirSync2(DIR2)) {
+      const file2 = path6.join(DIR2, name);
+      if (Date.now() - statSync2(file2).mtimeMs > KEEP_MS) unlinkSync2(file2);
     }
   } catch {
   }
@@ -38680,13 +39467,13 @@ var RepoThreads = class {
     this.addComment(thread, body);
     return thread;
   }
-  reply(threadId, body) {
-    const thread = this.find(threadId);
+  reply(threadId2, body) {
+    const thread = this.find(threadId2);
     if (thread) this.addComment(thread, body);
     return thread;
   }
-  edit(threadId, commentId, body) {
-    const thread = this.find(threadId);
+  edit(threadId2, commentId, body) {
+    const thread = this.find(threadId2);
     const c = thread?.comments.find((x) => x.id === commentId && x.author === "user");
     if (!thread || !c) return null;
     c.body = body;
@@ -38694,8 +39481,8 @@ var RepoThreads = class {
     this.emit(thread);
     return thread;
   }
-  remove(threadId, commentId) {
-    const thread = this.find(threadId);
+  remove(threadId2, commentId) {
+    const thread = this.find(threadId2);
     const i = thread?.comments.findIndex((x) => x.id === commentId && x.author === "user") ?? -1;
     if (!thread || i < 0) return null;
     if (i === 0) {
@@ -38707,8 +39494,8 @@ var RepoThreads = class {
     this.emit(thread);
     return thread;
   }
-  replyFromSession(threadId, body) {
-    const thread = this.find(threadId);
+  replyFromSession(threadId2, body) {
+    const thread = this.find(threadId2);
     if (!thread) return;
     thread.comments.push(comment("claude", body));
     this.emit(thread);
@@ -38729,8 +39516,8 @@ var RepoThreads = class {
       if (this.waiters.delete(onReview) && this.waiters.size === 0) this.emitStatus();
     };
   }
-  find(threadId) {
-    return this.threads.find((t) => t.id === threadId) ?? null;
+  find(threadId2) {
+    return this.threads.find((t) => t.id === threadId2) ?? null;
   }
   newSubmission() {
     const submission = { n: this.submissions.length + 1, submittedAt: now() };
@@ -38811,7 +39598,7 @@ var ReviewServer = class {
   server = null;
   port = 0;
   constructor(uiDir) {
-    this.uiDir = path6.resolve(uiDir);
+    this.uiDir = path7.resolve(uiDir);
   }
   async start() {
     dropOldStates();
@@ -38888,6 +39675,7 @@ var ReviewServer = class {
     const lineChars = (f) => f.diffTooLarge ? sum(f.blocks, (b) => sum(b.del, (l) => l.length) + sum(b.add, (l) => l.length)) : 0;
     const chars = sum(loaded.diff.files, (f) => (f.oldContent?.length ?? 0) + (f.newContent?.length ?? 0) + lineChars(f));
     this.diffs = [{ ...loaded, key, chars }, ...this.diffs.filter((d) => d.key !== key)].slice(0, MAX_CACHED_DIFFS);
+    prepareSearch(loaded.diff);
     while (this.diffs.length && sum(this.diffs, (d) => d.chars) > MAX_CACHED_CHARS) this.diffs.pop();
   }
   async diffAt(repo, compare, version2) {
@@ -38922,8 +39710,8 @@ var ReviewServer = class {
     const createdAt = (/* @__PURE__ */ new Date()).toISOString();
     const stored = topics.map(({ title, summary, ids }) => ({ title, summary, ids }));
     this.reviews.push({ repo: view.repo, compare, focus, topics: stored, changes: changesOf(diff), createdAt, view: view.id });
-    const failed = this.groupings.findIndex((g) => same(g) && g.error !== null);
-    if (failed >= 0) this.groupings.splice(failed, 1);
+    const failed2 = this.groupings.findIndex((g) => same(g) && g.error !== null);
+    if (failed2 >= 0) this.groupings.splice(failed2, 1);
     this.broadcast("reviews", this.reviews);
     this.broadcast("groupings", this.groupings);
     this.saveSoon(view.repo);
@@ -38974,8 +39762,8 @@ var ReviewServer = class {
       this.saveSoon(view.repo);
     };
     if (!needsClaude(review, delta)) return apply(mergeSync(review, diff, delta, []));
-    const failed = this.groupings.findIndex(same);
-    if (failed >= 0) this.groupings.splice(failed, 1);
+    const failed2 = this.groupings.findIndex(same);
+    if (failed2 >= 0) this.groupings.splice(failed2, 1);
     const job = { repo: view.repo, compare, focus: review.focus, topics: null, replaces: null, syncs: createdAt, activity: "Starting", error: null };
     this.groupings.push(job);
     this.broadcast("groupings", this.groupings);
@@ -39030,13 +39818,13 @@ var ReviewServer = class {
     return false;
   }
   async api(req, res, query, match) {
-    const [, viewId, route, threadId, commentId] = match;
+    const [, viewId, route, threadId2, commentId] = match;
     const view = this.views.get(viewId);
     if (!view) return sendJson(res, 404, { error: "Unknown view. Ask Claude to open the viewer again." });
     if (req.method !== "GET" && !this.sameOrigin(req)) return sendJson(res, 403, { error: "Cross-site request refused" });
     const threads = this.repos.get(view.repo);
     const compare = comparisonFromQuery(query) ?? view.compare;
-    const target = commentId ? `${route}/comment` : threadId ? `${route}/thread` : route;
+    const target = commentId ? `${route}/comment` : threadId2 ? `${route}/thread` : route;
     switch (`${req.method} ${target}`) {
       case "GET diff": {
         const since = query.get("since");
@@ -39099,7 +39887,8 @@ var ReviewServer = class {
         const q = (query.get("q") ?? "").trim();
         if (!isText(q, MAX_QUERY, true) || /[\0\n\r]/.test(q)) return sendJson(res, 400, { error: "Invalid search" });
         const { version: version2, diff } = await this.diffAt(view.repo, compare, query.get("version"));
-        return sendFound(res, version2, (signal) => grepRepo(diff, q, query.get("word") !== "0", query.get("case") !== "0", signal));
+        const limit = query.get("all") === "1" ? Infinity : SEARCH_LIMIT;
+        return sendFound(res, version2, (signal) => grepRepo(diff, q, query.get("word") !== "0", query.get("case") !== "0", signal, true, false, limit));
       }
       case "GET defs": {
         const name = query.get("name") ?? "";
@@ -39152,15 +39941,15 @@ var ReviewServer = class {
       case "POST threads/thread": {
         const { body } = await readJson(req);
         if (!isComment(body)) return sendJson(res, 400, { error: "Invalid comment" });
-        return sendThread(res, threads.reply(threadId, body.trim()), "Unknown thread");
+        return sendThread(res, threads.reply(threadId2, body.trim()), "Unknown thread");
       }
       case "PATCH threads/comment": {
         const { body } = await readJson(req);
         if (!isComment(body)) return sendJson(res, 400, { error: "Invalid comment" });
-        return sendThread(res, threads.edit(threadId, commentId, body.trim()), "Unknown comment");
+        return sendThread(res, threads.edit(threadId2, commentId, body.trim()), "Unknown comment");
       }
       case "DELETE threads/comment":
-        return sendThread(res, threads.remove(threadId, commentId), "Unknown comment");
+        return sendThread(res, threads.remove(threadId2, commentId), "Unknown comment");
       default:
         return sendText(res, 405, "Method not allowed");
     }
@@ -39202,8 +39991,8 @@ data: ${JSON.stringify(data)}
     });
   }
   async sendFile(res, rel, cacheControl) {
-    const abs = path6.resolve(this.uiDir, rel);
-    if (!abs.startsWith(this.uiDir + path6.sep)) return sendText(res, 404, "Not found");
+    const abs = path7.resolve(this.uiDir, rel);
+    if (!abs.startsWith(this.uiDir + path7.sep)) return sendText(res, 404, "Not found");
     let body;
     try {
       body = await readFile2(abs);
@@ -39211,7 +40000,7 @@ data: ${JSON.stringify(data)}
       return sendText(res, 404, "Not found");
     }
     res.writeHead(200, {
-      "Content-Type": MIME[path6.extname(abs)] ?? "application/octet-stream",
+      "Content-Type": MIME[path7.extname(abs)] ?? "application/octet-stream",
       "Cache-Control": cacheControl,
       "Content-Security-Policy": CSP,
       "Referrer-Policy": "no-referrer",
@@ -39296,8 +40085,8 @@ var diffKey = (repo, compare) => `${repo}\0${comparisonQuery(compare)}`;
 async function sendFound(res, version2, find) {
   const gone = new AbortController();
   res.on("close", () => gone.abort());
-  const found = await find(gone.signal);
-  if (!gone.signal.aborted) sendJson(res, 200, { version: version2, ...found });
+  const found2 = await find(gone.signal);
+  if (!gone.signal.aborted) sendJson(res, 200, { version: version2, ...found2 });
 }
 function sendThread(res, thread, missing) {
   if (thread) sendJson(res, 200, { thread });
@@ -39327,9 +40116,9 @@ function sendText(res, status, body) {
 }
 
 // src/server/main.ts
-var DIST_DIR = path7.dirname(fileURLToPath(import.meta.url));
-var UI_DIR = path7.join(DIST_DIR, "ui");
-var VERSION = JSON.parse(readFileSync3(path7.join(DIST_DIR, "..", ".claude-plugin", "plugin.json"), "utf8")).version;
+var DIST_DIR = path8.dirname(fileURLToPath(import.meta.url));
+var UI_DIR = path8.join(DIST_DIR, "ui");
+var VERSION = JSON.parse(readFileSync5(path8.join(DIST_DIR, "..", ".claude-plugin", "plugin.json"), "utf8")).version;
 var serverPromise = null;
 function getServer() {
   serverPromise ??= (async () => {
@@ -39377,10 +40166,10 @@ Brought back ${plural2(restored.threads, "comment thread")} from the viewer this
 ${plural2(restored.unread, "review")} submitted there ${restored.unread === 1 ? "was" : "were"} never read. Read ${restored.unread === 1 ? "it" : "them"} with get_review_comments.`;
   }
   const shown = server.pageOpen ? "\nThe viewer page already open in the user's browser has switched to this comparison, so they do not need to open the URL again." : "";
-  const failed = describeFailures(diff).map((l) => `
+  const failed2 = describeFailures(diff).map((l) => `
 ${l}`).join("");
   return `${server.url(view)}
-${summarize(diff)}${failed}${note}${shown}
+${summarize(diff)}${failed2}${note}${shown}
 Wait for the user's review in the background with: ${server.waitCommand(view)}`;
 }
 async function shutdown() {
@@ -39477,8 +40266,8 @@ async function runMcp() {
     async (args) => {
       const server = serverPromise ? await serverPromise : null;
       const all = server?.repoThreads() ?? [];
-      const wanted = args.repo ? path7.resolve(args.repo) : null;
-      const containing = wanted ? all.filter((r) => wanted === r.repo || wanted.startsWith(r.repo + path7.sep)) : all;
+      const wanted = args.repo ? path8.resolve(args.repo) : null;
+      const containing = wanted ? all.filter((r) => wanted === r.repo || wanted.startsWith(r.repo + path8.sep)) : all;
       const repos = wanted ? containing.filter((r) => !containing.some((o) => o.repo.length > r.repo.length)) : all;
       if (args.after !== void 0 && !wanted && repos.filter((r) => r.threads.submissions.length).length > 1) {
         return result("Several repositories have reviews, numbered separately. Set repo to the one the wait command named.", true);
@@ -39533,7 +40322,9 @@ Then your whole reply is this URL, alone, with no other text: ${server.url(view)
   await mcp.connect(new StdioServerTransport());
 }
 var httpOnly = process.argv.indexOf("--http-only");
-if (httpOnly >= 0) {
+if (!isMainThread) {
+  await buildIndex(workerData.searchIndex);
+} else if (httpOnly >= 0) {
   await runHttpOnly(process.argv[httpOnly + 1] ?? "HEAD");
 } else {
   await runMcp();

@@ -182,12 +182,14 @@ export interface RepoHits {
 
 export interface SearchHits extends RepoHits {
   defs: RepoHit[];
+  more: { hits: boolean; defs: boolean };
 }
 
 export interface Definitions extends RepoHits {
   declared: boolean;
   member: boolean;
   byName: boolean;
+  more: boolean;
 }
 
 export interface RefRange {

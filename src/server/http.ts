@@ -6,7 +6,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
-import { findDefinitions, grepRepo, isIdentifier, listRepoFiles, openRepoFile, readRepoFile } from "../engine/browse.js";
+import { findDefinitions, grepRepo, isIdentifier, listRepoFiles, openRepoFile, prepareSearch, readRepoFile, SEARCH_LIMIT } from "../engine/browse.js";
 import { computeDiff, listRefs, probeDiff } from "../engine/diff.js";
 import { comparisonFromQuery, comparisonQuery, isFor } from "../shared/comparison.js";
 import type { Comparison, DiffResult, FileDiff, Grouping, Review, Thread, ThreadAnchor, ThreadContext, Topic, ViewData } from "../shared/types.js";
@@ -184,6 +184,7 @@ export class ReviewServer {
     const lineChars = (f: FileDiff) => (f.diffTooLarge ? sum(f.blocks, (b) => sum(b.del, (l) => l.length) + sum(b.add, (l) => l.length)) : 0);
     const chars = sum(loaded.diff.files, (f) => (f.oldContent?.length ?? 0) + (f.newContent?.length ?? 0) + lineChars(f));
     this.diffs = [{ ...loaded, key, chars }, ...this.diffs.filter((d) => d.key !== key)].slice(0, MAX_CACHED_DIFFS);
+    prepareSearch(loaded.diff);
     while (this.diffs.length && sum(this.diffs, (d) => d.chars) > MAX_CACHED_CHARS) this.diffs.pop();
   }
 
@@ -422,7 +423,8 @@ export class ReviewServer {
         const q = (query.get("q") ?? "").trim();
         if (!isText(q, MAX_QUERY, true) || /[\0\n\r]/.test(q)) return sendJson(res, 400, { error: "Invalid search" });
         const { version, diff } = await this.diffAt(view.repo, compare, query.get("version"));
-        return sendFound(res, version, (signal) => grepRepo(diff, q, query.get("word") !== "0", query.get("case") !== "0", signal));
+        const limit = query.get("all") === "1" ? Infinity : SEARCH_LIMIT;
+        return sendFound(res, version, (signal) => grepRepo(diff, q, query.get("word") !== "0", query.get("case") !== "0", signal, true, false, limit));
       }
       case "GET defs": {
         const name = query.get("name") ?? "";

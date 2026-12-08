@@ -106,6 +106,7 @@ export function App({ viewId }: Props) {
   const [wholeWord, setWholeWord] = useState(true);
   const [matchCase, setMatchCase] = useState(true);
   const [repoSearch, setRepoSearch] = useState<RepoSearch | null>(null);
+  const [allFor, setAllFor] = useState<string | null>(null);
   const [code, setCode] = useState<Peek[]>(savedCode);
   const [codeFile, setCodeFile] = useState<Peek | null>(null);
   const codeNow = useRef(code);
@@ -295,12 +296,12 @@ export function App({ viewId }: Props) {
         setLookup((l) => (l && seq === lookupSeq.current ? update(l) : l));
       const fail = (e: unknown) => current((l) => ({ ...l, error: errorMessage(e) }));
       const findLines = () =>
-        searchRepo(viewId, requested.current, version.current ?? "", text, true, true, new AbortController().signal).then(
-          (r) => current((l) => ({ ...l, hits: rankDefinitions(r.hits, from.path), lines: true })),
+        searchRepo(viewId, requested.current, version.current ?? "", text, true, true, false, new AbortController().signal).then(
+          (r) => current((l) => ({ ...l, hits: rankDefinitions(r.hits, from.path), lines: true, more: r.more.hits })),
           fail,
         );
 
-      setLookup({ name: text, from, byName: false, x, y, at, hits: null, lines: false, error: null });
+      setLookup({ name: text, from, byName: false, x, y, at, hits: null, lines: false, more: false, error: null });
       if (!isName(text)) return void findLines();
       fetchDefinitions(viewId, requested.current, version.current ?? "", text, from).then((r) => {
         if (seq !== lookupSeq.current) return;
@@ -321,7 +322,7 @@ export function App({ viewId }: Props) {
           openCode(hits[0]!.path, hits[0]!.no, from, text);
           return;
         }
-        current((l) => ({ ...l, hits, byName: r.byName }));
+        current((l) => ({ ...l, hits, byName: r.byName, more: r.more }));
       }, fail);
     },
     [viewId, openCode, closeLookup, searchFor],
@@ -537,24 +538,26 @@ export function App({ viewId }: Props) {
   const searched = useDeferredValue(query);
   const repoQuery = searched.trim();
   const repoKey = `${wholeWord}\0${matchCase}\0${repoQuery}`;
+  const listAll = allFor === repoKey;
+  const searchKey = `${repoKey}\0${listAll}`;
   const loadedVersion = data?.version ?? null;
   useEffect(() => {
     if (!repoQuery || !viewId || loadedVersion === null) return;
     const aborted = new AbortController();
     const timer = window.setTimeout(() => {
-      searchRepo(viewId, requested.current, loadedVersion, repoQuery, wholeWord, matchCase, aborted.signal).then(
-        (result) => setRepoSearch({ query: repoKey, result, error: null }),
-        (e: unknown) => !aborted.signal.aborted && setRepoSearch({ query: repoKey, result: null, error: errorMessage(e) }),
+      searchRepo(viewId, requested.current, loadedVersion, repoQuery, wholeWord, matchCase, listAll, aborted.signal).then(
+        (result) => setRepoSearch({ query: searchKey, result, error: null }),
+        (e: unknown) => !aborted.signal.aborted && setRepoSearch({ query: searchKey, result: null, error: errorMessage(e) }),
       );
     }, REPO_SEARCH_MS);
     return () => {
       clearTimeout(timer);
       aborted.abort();
     };
-  }, [repoKey, viewId, loadedVersion]);
-  const repoResult = repoSearch?.query === repoKey && repoSearch.result?.version === loadedVersion ? repoSearch.result : null;
-  const repoError = repoSearch?.query === repoKey ? repoSearch.error : null;
-  const repoStale = repoSearch?.query === repoKey && repoSearch.result !== null && repoSearch.result.version !== loadedVersion;
+  }, [searchKey, viewId, loadedVersion]);
+  const repoResult = repoSearch?.query === searchKey && repoSearch.result?.version === loadedVersion ? repoSearch.result : null;
+  const repoError = repoSearch?.query === searchKey ? repoSearch.error : null;
+  const repoStale = repoSearch?.query === searchKey && repoSearch.result !== null && repoSearch.result.version !== loadedVersion;
 
   const searchedName = isName(searched.trim()) ? searched.trim() : "";
 
@@ -905,6 +908,8 @@ export function App({ viewId }: Props) {
                           note={searchNote}
                           current={hit}
                           foldReferences={foldReferences}
+                          more={repoResult?.more ?? null}
+                          onShowAll={() => setAllFor(repoKey)}
                           onOpen={openHit}
                         />
                       ) : treeList ? (
