@@ -93,6 +93,9 @@ export const FileCard = memo(function FileCard({ file: given, blocks: givenBlock
   const [near, setNear] = useState(false);
   const [commenting, setCommenting] = useState(false);
   useEffect(() => setCollapsed(viewed), [viewed]);
+  useEffect(() => {
+    if (collapsed) setExpansion(NO_EXPANSION);
+  }, [collapsed]);
 
   const { lineCount, charCount } = useMemo(() => sizeOf(baseHunksOf(next, nextBlocks)), [next, nextBlocks]);
   const deferred = (next.generated || next.diffTooLarge || unreadAdded(next) || lineCount > AUTO_LOAD_LINES || charCount > AUTO_LOAD_CHARS) && !forceLoad;
