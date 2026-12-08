@@ -651,10 +651,18 @@ body.is-resizing .file {
 }
 
 .search-dir {
+  flex: 1 1 0;
   min-width: 0;
+  max-width: max-content;
   overflow: hidden;
   color: var(--fg-muted);
   font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.search-base {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 

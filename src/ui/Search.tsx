@@ -302,7 +302,7 @@ function HitGroups({ groups, current, onOpen, onToggle }: GroupsProps) {
           <ChevronIcon />
         </span>
         <span className="search-dir">{dirPrefix(g.path)}</span>
-        <span>{basename(g.path)}</span>
+        <span className="search-base">{basename(g.path)}</span>
         <span className="search-file-count">{g.count}</span>
       </button>
       {g.open && (

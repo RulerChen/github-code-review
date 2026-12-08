@@ -37427,6 +37427,7 @@ import { threadId, Worker } from "node:worker_threads";
 // src/shared/search.ts
 var WORD = "A-Za-z0-9_";
 var IS_WORD = new RegExp(`[${WORD}]`);
+var SEARCH_LIMIT = 100;
 var PIECE = /([A-Za-z0-9]+(?:[_-]+[A-Za-z0-9]+)*)|[^A-Za-z0-9]+/g;
 var BETWEEN = "[_-]*";
 function nameParts(name) {
@@ -37467,7 +37468,7 @@ var PROBE = 8e3;
 var READ_BYTES = 16 * 1024 * 1024;
 var KEEP = 2;
 var MAX_OPEN = 64;
-var UNUSED_MS = 30 * 24 * 36e5;
+var UNUSED_MS = 3 * 24 * 36e5;
 var BUILDS = Math.max(1, Math.min(2, availableParallelism() >> 2));
 var MAX_ALTERNATIVES = 64;
 var MAX_PARTS = 7;
@@ -37563,7 +37564,12 @@ var queue = [];
 var running = 0;
 var repoKey = (root) => createHash2("sha256").update(root).digest("hex").slice(0, 16);
 var fileFor = (root, commit) => path2.join(DIR, `${repoKey(root)}-${commit}.idx`);
+var swept = false;
 function treeIndex(root, commit) {
+  if (!swept) {
+    swept = true;
+    sweep(DIR);
+  }
   const file2 = fileFor(root, commit);
   const known = opened.get(file2);
   if (known) {
@@ -37991,21 +37997,32 @@ function writeIndex(file2, kept, pairs) {
   }
   renameSync(temp, file2);
 }
-function prune(root, keep) {
-  const dir = path2.dirname(keep);
-  const prefix = `${repoKey(root)}-`;
+function sweep(dir) {
   const now2 = Date.now();
-  const listed = readdirSync(dir).flatMap((name) => {
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return names.flatMap((name) => {
+    let at;
     try {
-      return [{ name, at: statSync(path2.join(dir, name)).mtimeMs }];
+      at = statSync(path2.join(dir, name)).mtimeMs;
     } catch {
       return [];
     }
+    if (name.endsWith(".tmp") && now2 - at > 36e5 || name.endsWith(".idx") && now2 - at > UNUSED_MS) {
+      unlinkSafe(path2.join(dir, name));
+      return [];
+    }
+    return [{ name, at }];
   });
-  for (const { name, at } of listed) {
-    if (name.endsWith(".tmp") && now2 - at > 36e5 || name.endsWith(".idx") && now2 - at > UNUSED_MS) unlinkSafe(path2.join(dir, name));
-  }
-  const mine = listed.filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".idx") && path2.join(dir, f.name) !== keep).sort((a, b) => b.at - a.at);
+}
+function prune(root, keep) {
+  const dir = path2.dirname(keep);
+  const prefix = `${repoKey(root)}-`;
+  const mine = sweep(dir).filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".idx") && path2.join(dir, f.name) !== keep).sort((a, b) => b.at - a.at);
   for (const f of mine.slice(KEEP - 1)) unlinkSafe(path2.join(dir, f.name));
 }
 function unlinkSafe(file2) {
@@ -38550,8 +38567,7 @@ var PATHSPEC_MS = 5e-6;
 var SPAWN_MS = 5;
 var PATHSPEC_CHARS = process.platform === "win32" ? 24e3 : 256e3;
 var MAX_FIELD_LINE = 1e3;
-var SEARCH_LIMIT = 100;
-var DEFINITIONS_MS = 1500;
+var DEFINITIONS_MS = 500;
 var CHUNK_FILES = 64;
 function isRepoPath(p) {
   return p !== "" && !/[\0\n\r]/.test(p) && p.split("/").every((s) => s !== "" && s !== "." && s !== "..");
@@ -38647,11 +38663,12 @@ async function grepRepo(diff, query, whole, matchCase, signal, withDefs = true, 
   const described = /* @__PURE__ */ new Set();
   const deadline = Date.now() + DEFINITIONS_MS;
   let late2 = false;
+  let seen = 0;
   const full = (repo) => {
     const t = tallies.get(repo);
     if (t === void 0 || !(onlyFields || t.refs > limit)) return false;
     if (!canDefine || t.defs > limit) return true;
-    if (limit === Infinity || Date.now() < deadline) return false;
+    if (limit === Infinity || seen === 0 || Date.now() < deadline) return false;
     late2 = true;
     return true;
   };
@@ -38675,6 +38692,7 @@ async function grepRepo(diff, query, whole, matchCase, signal, withDefs = true, 
       if (defined) {
         defs.push(hitOf(filePath, no, text, defining.at(text)));
         t.defs++;
+        seen++;
       }
     },
     file: (repo, filePath, read) => {
@@ -38684,8 +38702,10 @@ async function grepRepo(diff, query, whole, matchCase, signal, withDefs = true, 
       if (text === null) return;
       describeText(filePath, text, /* @__PURE__ */ new Map([[filePath, t.pending]]), every);
       for (const h of t.pending) {
-        if (h.role === "field") t.defs++;
-        else t.refs++;
+        if (h.role === "field") {
+          t.defs++;
+          seen++;
+        } else t.refs++;
       }
       t.pending = [];
       described.add(filePath);

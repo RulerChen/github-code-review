@@ -16,7 +16,7 @@ const PROBE = 8000;
 const READ_BYTES = 16 * 1024 * 1024;
 const KEEP = 2;
 const MAX_OPEN = 64;
-const UNUSED_MS = 30 * 24 * 3600_000;
+const UNUSED_MS = 3 * 24 * 3600_000;
 const BUILDS = Math.max(1, Math.min(2, availableParallelism() >> 2));
 const MAX_ALTERNATIVES = 64;
 const MAX_PARTS = 7;
@@ -139,7 +139,13 @@ let running = 0;
 const repoKey = (root: string) => createHash("sha256").update(root).digest("hex").slice(0, 16);
 const fileFor = (root: string, commit: string) => path.join(DIR, `${repoKey(root)}-${commit}.idx`);
 
+let swept = false;
+
 export function treeIndex(root: string, commit: string): TreeIndex | null {
+  if (!swept) {
+    swept = true;
+    sweep(DIR);
+  }
   const file = fileFor(root, commit);
   const known = opened.get(file);
   if (known) {
@@ -589,21 +595,33 @@ function writeIndex(file: string, kept: { path: string; oid: string; size: numbe
   renameSync(temp, file);
 }
 
-function prune(root: string, keep: string): void {
-  const dir = path.dirname(keep);
-  const prefix = `${repoKey(root)}-`;
+function sweep(dir: string): { name: string; at: number }[] {
   const now = Date.now();
-  const listed = readdirSync(dir).flatMap((name) => {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return names.flatMap((name) => {
+    let at: number;
     try {
-      return [{ name, at: statSync(path.join(dir, name)).mtimeMs }];
+      at = statSync(path.join(dir, name)).mtimeMs;
     } catch {
       return [];
     }
+    if ((name.endsWith(".tmp") && now - at > 3600_000) || (name.endsWith(".idx") && now - at > UNUSED_MS)) {
+      unlinkSafe(path.join(dir, name));
+      return [];
+    }
+    return [{ name, at }];
   });
-  for (const { name, at } of listed) {
-    if ((name.endsWith(".tmp") && now - at > 3600_000) || (name.endsWith(".idx") && now - at > UNUSED_MS)) unlinkSafe(path.join(dir, name));
-  }
-  const mine = listed.filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".idx") && path.join(dir, f.name) !== keep).sort((a, b) => b.at - a.at);
+}
+
+function prune(root: string, keep: string): void {
+  const dir = path.dirname(keep);
+  const prefix = `${repoKey(root)}-`;
+  const mine = sweep(dir).filter((f) => f.name.startsWith(prefix) && f.name.endsWith(".idx") && path.join(dir, f.name) !== keep).sort((a, b) => b.at - a.at);
   for (const f of mine.slice(KEEP - 1)) unlinkSafe(path.join(dir, f.name));
 }
 

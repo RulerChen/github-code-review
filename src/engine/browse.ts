@@ -3,7 +3,7 @@ import { lstat } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import type { Readable } from "node:stream";
-import { lineRegExp, plainOf, wordPattern, wordRegExp } from "../shared/search.js";
+import { lineRegExp, plainOf, SEARCH_LIMIT, wordPattern, wordRegExp } from "../shared/search.js";
 import type { DiffRepo, DiffResult, FileDiff, RepoFile, RepoHit } from "../shared/types.js";
 import { compareText } from "../shared/util.js";
 import { ABSENT, classify, type Content, MAX_CONTENT_BYTES, mapLimit, readWorkTree, REPO_LIMIT } from "./diff.js";
@@ -30,8 +30,7 @@ const SPAWN_MS = 5;
 const PATHSPEC_CHARS = process.platform === "win32" ? 24_000 : 256_000;
 const MAX_FIELD_LINE = 1000;
 
-export const SEARCH_LIMIT = 100;
-const DEFINITIONS_MS = 1500;
+const DEFINITIONS_MS = 500;
 const CHUNK_FILES = 64;
 
 interface Indexed {
@@ -168,11 +167,12 @@ export async function grepRepo(
   const described = new Set<string>();
   const deadline = Date.now() + DEFINITIONS_MS;
   let late = false;
+  let seen = 0;
   const full = (repo: DiffRepo) => {
     const t = tallies.get(repo);
     if (t === undefined || !(onlyFields || t.refs > limit)) return false;
     if (!canDefine || t.defs > limit) return true;
-    if (limit === Infinity || Date.now() < deadline) return false;
+    if (limit === Infinity || seen === 0 || Date.now() < deadline) return false;
     late = true;
     return true;
   };
@@ -196,6 +196,7 @@ export async function grepRepo(
       if (defined) {
         defs.push(hitOf(filePath, no, text, defining!.at(text)));
         t.defs++;
+        seen++;
       }
     },
     file: (repo, filePath, read) => {
@@ -205,8 +206,10 @@ export async function grepRepo(
       if (text === null) return;
       describeText(filePath, text, new Map([[filePath, t.pending]]), every);
       for (const h of t.pending) {
-        if (h.role === "field") t.defs++;
-        else t.refs++;
+        if (h.role === "field") {
+          t.defs++;
+          seen++;
+        } else t.refs++;
       }
       t.pending = [];
       described.add(filePath);

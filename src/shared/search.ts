@@ -1,5 +1,6 @@
 const WORD = "A-Za-z0-9_";
 const IS_WORD = new RegExp(`[${WORD}]`);
+export const SEARCH_LIMIT = 100;
 export const PIECE = /([A-Za-z0-9]+(?:[_-]+[A-Za-z0-9]+)*)|[^A-Za-z0-9]+/g;
 const BETWEEN = "[_-]*";
 

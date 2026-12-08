@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useDeferredValue, useEffect, useLayoutEffe
 import { contextOf } from "../shared/comments";
 import { comparisonFromQuery, comparisonQuery, isFor, repoFailures, sameComparison } from "../shared/comparison";
 import { changeIds, splitLines } from "../shared/hunks";
+import { SEARCH_LIMIT } from "../shared/search";
 import type { CommitInfo, Comparison, DiffResult, FileDiff, Grouping, Review, SearchHits, SessionStatus, Thread, ThreadAnchor, ViewData } from "../shared/types";
 import { compareText, errorMessage, sameJson } from "../shared/util";
 import { followActiveFile } from "./active";
@@ -297,7 +298,13 @@ export function App({ viewId }: Props) {
       const fail = (e: unknown) => current((l) => ({ ...l, error: errorMessage(e) }));
       const findLines = () =>
         searchRepo(viewId, requested.current, version.current ?? "", text, true, true, false, new AbortController().signal).then(
-          (r) => current((l) => ({ ...l, hits: rankDefinitions(r.hits, from.path), lines: true, more: r.more.hits })),
+          (r) =>
+            current((l) => ({
+              ...l,
+              hits: rankDefinitions(r.hits, from.path).slice(0, SEARCH_LIMIT),
+              lines: true,
+              more: r.more.hits || r.more.defs || r.hits.length > SEARCH_LIMIT,
+            })),
           fail,
         );
 
