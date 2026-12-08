@@ -220,6 +220,10 @@ button {
   z-index: 12;
 }
 
+.resize-handle.split {
+  left: calc(var(--split, calc(50% - 52px)) + 48px);
+}
+
 .resize-handle::after {
   content: "";
   position: absolute;
@@ -921,6 +925,7 @@ body.is-resizing .file {
 }
 
 .diff-scroll {
+  position: relative;
   overflow-x: auto;
   border-radius: 0 0 6px 6px;
 }
@@ -935,6 +940,10 @@ body.is-resizing .file {
 
 .col-num {
   width: 52px;
+}
+
+.col-old {
+  width: var(--split, auto);
 }
 
 .diff td {

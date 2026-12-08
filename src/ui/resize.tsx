@@ -49,11 +49,17 @@ export const EDGES = {
   },
 } satisfies Record<string, Edge>;
 
+const SPLIT_KEY = "diff-review:split";
+const NUM_W = 52;
+const CODE_MIN = 240;
+
 const root = document.documentElement;
 for (const edge of Object.values(EDGES)) {
   const width = readStorage<number | null>(edge.key, null);
   if (typeof width === "number") root.style.setProperty(edge.cssVar, `${width}px`);
 }
+const savedSplit = readStorage<number | null>(SPLIT_KEY, null);
+if (typeof savedSplit === "number") root.style.setProperty("--split", `${savedSplit}%`);
 
 export function ResizeHandle({ edge, label }: { edge: Edge; label: string }) {
   const start = (e: PointerEvent<HTMLDivElement>) => {
@@ -106,6 +112,65 @@ export function ResizeHandle({ edge, label }: { edge: Edge; label: string }) {
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
+      title="Drag to resize. Double-click to reset."
+      onPointerDown={start}
+      onDoubleClick={reset}
+    />
+  );
+}
+
+export function SplitHandle() {
+  const start = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const table = e.currentTarget.parentElement?.querySelector("table")?.getBoundingClientRect();
+    const max = table ? table.width - 2 * NUM_W - CODE_MIN : 0;
+    if (!table || max < CODE_MIN) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    const cols = [...document.querySelectorAll<HTMLElement>(".col-old")];
+    const handles = [...document.querySelectorAll<HTMLElement>(".resize-handle.split")];
+    let split: number | null = null;
+    let frame = 0;
+    const move = (ev: globalThis.PointerEvent) => {
+      const old = Math.max(CODE_MIN, Math.min(ev.clientX - table.left - NUM_W, max));
+      split = Math.round((old / table.width) * 1000) / 10;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        for (const col of cols) col.style.width = `${split}%`;
+        for (const h of handles) h.style.left = `calc(${split}% + ${NUM_W - 4}px)`;
+      });
+    };
+    const end = () => {
+      cancelAnimationFrame(frame);
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      document.body.classList.remove("is-resizing");
+      if (split !== null) {
+        root.style.setProperty("--split", `${split}%`);
+        writeStorage(SPLIT_KEY, split);
+      }
+      for (const col of cols) col.style.removeProperty("width");
+      for (const h of handles) h.style.removeProperty("left");
+    };
+    handle.setPointerCapture(e.pointerId);
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+    document.body.classList.add("is-resizing");
+  };
+
+  const reset = () => {
+    root.style.removeProperty("--split");
+    writeStorage(SPLIT_KEY, null);
+  };
+
+  return (
+    <div
+      className="resize-handle split"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the old and new sides"
       title="Drag to resize. Double-click to reset."
       onPointerDown={start}
       onDoubleClick={reset}

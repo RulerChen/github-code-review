@@ -10,6 +10,7 @@ import { CollapseButton, CommentButton, CopyButton, ViewedToggle } from "./contr
 import { DiffTable, hasLine, type OnExpand, toSplitRows, twoExpanders } from "./DiffTable";
 import { highlight, languageFor, type TokenLines } from "./highlight";
 import { useAction } from "./hooks";
+import { SplitHandle } from "./resize";
 import { showLineTarget, useLineTarget } from "./Search";
 
 const AUTO_LOAD_LINES = 400;
@@ -293,6 +294,7 @@ function FileBody({
       {file.tooLarge && <p className="file-note inline">File too large to load in full: context lines and highlighting are off.</p>}
       <div className="diff-scroll">
         <DiffTable path={file.path} hunks={hunks} oldTokens={tokens.old} newTokens={tokens.new} threads={threads} onExpand={onExpand} />
+        <SplitHandle />
       </div>
     </>
   );

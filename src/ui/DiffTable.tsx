@@ -256,7 +256,7 @@ export const DiffTable = memo(function DiffTable({ path, hunks, oldTokens, newTo
     <table className={single ? "diff single" : "diff"} onMouseDown={press} onMouseOver={hover} onClick={lookUp}>
       <colgroup>
         <col className="col-num" />
-        <col />
+        <col className={single ? undefined : "col-old"} />
         {!single && (
           <>
             <col className="col-num" />
