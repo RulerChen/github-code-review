@@ -40302,7 +40302,7 @@ async function runMcp() {
 ${text}
 
 When you have addressed it, reply on each thread with reply_to_review, and run this wait command in the background in the same message as your last other tool call: ${server.waitCommand(view)}
-Then your whole reply is this URL, alone, with no other text: ${server.url(view)}`
+Then your whole reply is the single character 1, alone, with no other text.`
         ];
       });
       if (!all.length) {
