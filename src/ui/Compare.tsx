@@ -40,6 +40,7 @@ export function RepoComparisons({ diff, loadRefs, onCompare }: ReposProps) {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const kept = useRef(new Map<string, RefRange>());
   const loaders = useMemo(() => new Map<string, () => Promise<RefList>>(), [loadRefs]);
   const loaderFor = (dir: string) => {
     let load = loaders.get(dir);
@@ -58,6 +59,17 @@ export function RepoComparisons({ diff, loadRefs, onCompare }: ReposProps) {
   const dirs = [...byDir.keys(), ...diff.excluded].sort(compareText);
   const working = diff.repos.filter((r) => r.error === null).length;
   const title = "Repositories and their refs";
+  const leaveOut = (dir: string) => {
+    const own = diff.overrides.find((o) => o.dir === dir);
+    if (own) kept.current.set(dir, own);
+    else kept.current.delete(dir);
+    onCompare(withExcluded(diff, dir, true));
+  };
+  const bringBack = (dir: string) => {
+    const next = withExcluded(diff, dir, false);
+    const own = kept.current.get(dir);
+    onCompare(own ? withOverride(next, dir, own) : next);
+  };
 
   return (
     <div className="picker repos-picker" ref={root}>
@@ -83,7 +95,7 @@ export function RepoComparisons({ diff, loadRefs, onCompare }: ReposProps) {
                   <li key={dir} className="is-excluded">
                     <div className="repos-row">
                       <label className="repos-dir" title={`Show the changes in ${dir}`}>
-                        <input type="checkbox" checked={false} onChange={() => onCompare(withExcluded(diff, dir, false))} />
+                        <input type="checkbox" checked={false} onChange={() => bringBack(dir)} />
                         <span>{dir}</span>
                       </label>
                     </div>
@@ -97,7 +109,7 @@ export function RepoComparisons({ diff, loadRefs, onCompare }: ReposProps) {
                 <li key={dir}>
                   <div className="repos-row">
                     <label className="repos-dir" title={last ? dir : `Leave ${dir} out of the diff`}>
-                      <input type="checkbox" checked disabled={last} onChange={() => onCompare(withExcluded(diff, dir, true))} />
+                      <input type="checkbox" checked disabled={last} onChange={() => leaveOut(dir)} />
                       <span>{dir}</span>
                     </label>
                     <RangeControls
